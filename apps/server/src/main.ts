@@ -1,4 +1,5 @@
 import { settings } from "./config";
+import { sweep } from "./calls/lifecycle";
 import { gateway } from "./chat/gateway";
 import { handle } from "./chat";
 import { media } from "./chat/media";
@@ -113,7 +114,13 @@ app.get(
 gateway(app, db, redis, config.origin, store.current, handle, presence);
 media(app, db, redis, config, store.current);
 pushRoutes(app, db, store.current);
+const callsTimer = setInterval(
+  () =>
+    void sweep(db.$client).catch(() => app.log.error("Call cleanup failed")),
+  5000,
+);
 app.addHook("onClose", async () => {
+  clearInterval(callsTimer);
   redis.disconnect();
   await db.$client.end();
 });

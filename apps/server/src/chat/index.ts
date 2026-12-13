@@ -1,3 +1,6 @@
+import { history as callHistory } from "../calls/history";
+import { invite, join } from "../calls/admission";
+import { end, heartbeat } from "../calls/lifecycle";
 import { Inbox, type Action } from "@orbit/shared-types";
 import type { Context } from "./gateway";
 import { contacts, typing } from "./presence";
@@ -11,6 +14,17 @@ import { change } from "./actions";
 import { push } from "./push";
 export async function handle(ctx: Context, a: Action) {
   switch (a.op) {
+    case "call:list":
+      return callHistory(ctx);
+    case "call:invite":
+      return invite(ctx, a.room, a.mode);
+    case "call:join":
+      return join(ctx, a.call);
+    case "call:decline":
+    case "call:end":
+      return end(ctx, a.call, a.op === "call:decline");
+    case "call:heartbeat":
+      return heartbeat(ctx, a.call);
     case "inbox": {
       const [me, list, threads] = await Promise.all([
         profile(ctx),
