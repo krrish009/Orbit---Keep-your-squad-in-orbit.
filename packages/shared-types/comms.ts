@@ -1,3 +1,4 @@
+import { callCommands } from "./calls";
 import { z } from "zod";
 const id = z.uuid(),
   name = z.string().trim().min(1).max(40),
@@ -68,6 +69,9 @@ export const History = z.array(ChatMessage);
 export const Notify = z.object({
   room: id.optional(),
   event: z.enum([
+    "call:invite",
+    "call:join",
+    "call:end",
     "inbox",
     "message:new",
     "receipt:read",
@@ -88,6 +92,7 @@ export const Send = z
   })
   .refine((v) => v.body || v.file);
 export const Command = z.discriminatedUnion("op", [
+  ...callCommands,
   z.object({ op: z.literal("inbox") }),
   z.object({ op: z.literal("profile"), name, avatar: z.enum(avatars) }),
   z.object({
