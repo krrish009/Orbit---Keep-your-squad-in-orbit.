@@ -1,0 +1,10 @@
+CREATE TABLE games_catalog (slug text PRIMARY KEY,title text NOT NULL,rules_version int DEFAULT 1);
+CREATE TABLE game_sessions (id uuid PRIMARY KEY DEFAULT gen_random_uuid(),game text NOT NULL REFERENCES games_catalog,conversation_id uuid NOT NULL REFERENCES conversations ON DELETE CASCADE,seed bigint NOT NULL,state jsonb NOT NULL,finished_at timestamptz);
+CREATE TABLE game_players (session_id uuid REFERENCES game_sessions ON DELETE CASCADE,user_id uuid REFERENCES users ON DELETE CASCADE,seat int NOT NULL,PRIMARY KEY(session_id,user_id),UNIQUE(session_id,seat));
+CREATE TABLE game_moves (session_id uuid REFERENCES game_sessions ON DELETE CASCADE,seq int CHECK(seq>=0),actor uuid REFERENCES users ON DELETE SET NULL,move jsonb NOT NULL,created_at timestamptz DEFAULT now(),PRIMARY KEY(session_id,seq));
+CREATE TABLE leaderboards (conversation_id uuid REFERENCES conversations ON DELETE CASCADE,game text REFERENCES games_catalog,user_id uuid REFERENCES users ON DELETE CASCADE,score bigint DEFAULT 0,PRIMARY KEY(conversation_id,game,user_id));
+CREATE TABLE user_progress (user_id uuid PRIMARY KEY REFERENCES users ON DELETE CASCADE,xp bigint DEFAULT 0,streak int DEFAULT 0,last_active date);
+CREATE TABLE badges (slug text PRIMARY KEY,label text NOT NULL);
+CREATE TABLE user_badges (user_id uuid REFERENCES users ON DELETE CASCADE,badge text REFERENCES badges,PRIMARY KEY(user_id,badge));
+CREATE TABLE cosmetics (slug text PRIMARY KEY,kind text NOT NULL,asset text NOT NULL);
+CREATE TABLE user_inventory (user_id uuid REFERENCES users ON DELETE CASCADE,cosmetic text REFERENCES cosmetics,PRIMARY KEY(user_id,cosmetic));
