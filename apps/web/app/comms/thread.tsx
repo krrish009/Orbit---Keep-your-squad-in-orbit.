@@ -1,3 +1,4 @@
+import { Dial } from "../calls";
 import { useEffect, useRef, useState } from "react";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { emojis, type Item, type Snapshot } from "@orbit/shared-types";
@@ -141,6 +142,7 @@ export function Thread({
             {names.length ? names.join(", ") + " typing…" : status}
           </p>
         </div>
+        {(room.kind === "group" || contact) && <Dial room={room} />}
         {room.kind === "group" && (
           <button aria-label="Group members" onClick={members}>
             <Users />
