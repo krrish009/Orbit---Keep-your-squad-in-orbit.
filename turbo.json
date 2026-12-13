@@ -1,0 +1,25 @@
+{
+  "$schema": "https://turbo.build/schema.json",
+  "tasks": {
+    "dev": {
+      "cache": false,
+      "persistent": true,
+      "passThroughEnv": [
+        "DATABASE_URL",
+        "REDIS_URL",
+        "JWT_SECRET",
+        "GOOGLE_CLIENT_ID",
+        "TWILIO_*",
+        "TURNSTILE_*",
+        "APP_ORIGIN",
+        "AUTH_MODE",
+        "NODE_ENV"
+      ]
+    },
+    "build": {
+      "dependsOn": ["^typecheck"],
+      "outputs": [".next/**", "!.next/cache/**"]
+    },
+    "typecheck": { "dependsOn": ["^typecheck"] }
+  }
+}

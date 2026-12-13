@@ -1,0 +1,11 @@
+node_modules/
+.next/
+.turbo/
+.env*
+!.env.example
+*.tsbuildinfo
+coverage/
+test-results/
+playwright-report/
+*.log
+pnpm-lock.yaml
