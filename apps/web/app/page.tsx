@@ -33,6 +33,7 @@ import { CallContext, CallOverlay, CallHub } from "./calls";
 import { useCalls } from "./calls/useCalls";
 import "./dashboard.css";
 import "./mobile.css";
+import "./calls/calls.css";
 
 const sections = [
   {
