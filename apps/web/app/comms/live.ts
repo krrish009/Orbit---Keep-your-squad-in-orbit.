@@ -27,6 +27,7 @@ export function useLive(login: Login | null, visible: boolean) {
   const [error, warn] = useState("");
   const [connected, setConnected] = useState(false);
   const [typing, setTyping] = useState<Record<string, number>>({});
+  const [callRevision, refreshCalls] = useState(0);
   const [revision, bump] = useState(0);
   const [queue, setQueue] = useState<Pending[]>([]);
   const [failed, fail] = useState("");
@@ -112,6 +113,10 @@ export function useLive(login: Login | null, visible: boolean) {
       const result = Notify.safeParse(raw);
       if (!result.success) return;
       const { event, user, room } = result.data;
+      if (event.startsWith("call:")) {
+        refreshCalls((n) => n + 1);
+        return;
+      }
       if (event === "typing:start" || event === "typing:stop") {
         setTyping((old) => ({
           ...old,
@@ -292,6 +297,8 @@ export function useLive(login: Login | null, visible: boolean) {
   }
   return {
     inbox,
+    request,
+    callRevision,
     current,
     setAtEnd,
     choose,
