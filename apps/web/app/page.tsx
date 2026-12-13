@@ -23,10 +23,12 @@ import {
 } from "lucide-react";
 import { motion, MotionConfig } from "framer-motion";
 import { Panel, Rail, Stat, Status } from "@orbit/ui";
-import { Session, type User } from "@orbit/shared-types";
+import { Session, type Login } from "@orbit/shared-types";
 import { Access, request } from "./access";
 import { usePreferences, modes } from "./preferences";
 import { OrbitMap } from "./OrbitMap";
+import { Comms } from "./comms";
+import { useLive } from "./comms/live";
 import "./dashboard.css";
 import "./mobile.css";
 
@@ -74,7 +76,14 @@ function Dashboard() {
   const [selected, select] = useState("Home");
   const [open, setOpen] = useState(true);
   const [settings, show] = useState(false);
-  const [user, enter] = useState<User | null>(null);
+  const [session, enter] = useState<Login | null>(null);
+  const user = session?.user;
+  const live = useLive(session, selected === "Comms");
+  const unread = live.inbox?.rooms.reduce((n, r) => n + r.unread, 0) ?? 0;
+  function navigate(name: string) {
+    select(name);
+    if (name === "Comms") setOpen(!session);
+  }
   const [loading, load] = useState(true);
   const [error, setError] = useState("");
   const { mode, lite, change } = usePreferences();
@@ -88,6 +97,10 @@ function Dashboard() {
     retry: false,
   });
   useEffect(() => {
+    if (new URLSearchParams(location.search).has("comms")) {
+      select("Comms");
+      setOpen(false);
+    }
     void usePreferences.persist.rehydrate();
     if (process.env.NODE_ENV === "production" && "serviceWorker" in navigator)
       void navigator.serviceWorker
@@ -97,17 +110,28 @@ function Dashboard() {
     const refresh = async () => {
       try {
         const data = Session.parse(await request("refresh", {}));
-        if (!controller.signal.aborted) enter(data.user);
-      } catch {
-        if (!controller.signal.aborted) enter(null);
+        if (!controller.signal.aborted) enter(data);
+      } catch (error) {
+        if (
+          !controller.signal.aborted &&
+          navigator.onLine &&
+          error instanceof Error &&
+          error.message.includes("Invalid or expired")
+        )
+          enter(null);
       } finally {
         if (!controller.signal.aborted) load(false);
       }
     };
     const id = setTimeout(refresh, 0);
     const timer = setInterval(refresh, 540000);
+    const resume = () => {
+      if (!controller.signal.aborted) void refresh();
+    };
+    window.addEventListener("online", resume);
     return () => {
       controller.abort();
+      window.removeEventListener("online", resume);
       clearTimeout(id);
       clearInterval(timer);
     };
@@ -115,13 +139,28 @@ function Dashboard() {
   const active = sections.find((s) => s.name === selected) ?? sections[0];
   return (
     <MotionConfig reducedMotion={lite ? "always" : "user"}>
-      <div className="shell" data-mode={mode} data-lite={lite}>
+      <div
+        className="shell"
+        data-comms={selected === "Comms" && !!session}
+        data-mode={mode}
+        data-lite={lite}
+      >
         <header>
           <button className="logo" onClick={() => select("Home")}>
             <Orbit size={34} />
             ORBIT
           </button>
           <div className="tools">
+            {unread > 0 && (
+              <button
+                className="unread"
+                aria-label={unread + " unread messages"}
+                onClick={() => navigate("Comms")}
+              >
+                <MessageCircle />
+                {unread}
+              </button>
+            )}
             <Status online={health.data === true}>
               {health.data
                 ? "Gateway online"
@@ -175,71 +214,81 @@ function Dashboard() {
           )}
         </header>
         <main>
-          <Rail items={sections} active={selected} select={select} />
-          <div className="center">
-            <Panel className="hero brackets">
-              <OrbitMap />
-              <motion.div
-                className="copy"
-                key={active.name}
-                initial={{ opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-              >
-                <div className="eyebrow">
-                  <Aperture size={16} />{" "}
-                  {active.phase
-                    ? "Planned · Phase 0" + active.phase
-                    : "Mission control"}
+          <Rail items={sections} active={selected} select={navigate} />
+          {selected === "Comms" && session ? (
+            <Comms live={live} token={session.token} />
+          ) : (
+            <>
+              <div className="center">
+                <Panel className="hero brackets">
+                  <OrbitMap />
+                  <motion.div
+                    className="copy"
+                    key={active.name}
+                    initial={{ opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                  >
+                    <div className="eyebrow">
+                      <Aperture size={16} />{" "}
+                      {active.name === "Comms"
+                        ? "Sign in to chat"
+                        : active.phase
+                          ? "Planned · Phase 0" + active.phase
+                          : "Mission control"}
+                    </div>
+                    <h1>
+                      {active.phase ? (
+                        active.name
+                      ) : (
+                        <>
+                          Keep your
+                          <br />
+                          squad in
+                          <br />
+                          <em>orbit.</em>
+                        </>
+                      )}
+                    </h1>
+                    <p className={active.phase ? "preview" : ""}>
+                      {active.description}
+                    </p>
+                    {active.phase > 0 && (
+                      <button className="back" onClick={() => select("Home")}>
+                        ← Back to home
+                      </button>
+                    )}
+                  </motion.div>
+                  <div className="telemetry">
+                    <small>SYS / 0{active.phase}</small>
+                    <span />
+                    <small>ORBIT &nbsp; // &nbsp; 01</small>
+                  </div>
+                </Panel>
+                <div className="section-title">
+                  <h3>Explore Orbit</h3>
+                  <small>Roadmap</small>
                 </div>
-                <h1>
-                  {active.phase ? (
-                    active.name
-                  ) : (
-                    <>
-                      Keep your
-                      <br />
-                      squad in
-                      <br />
-                      <em>orbit.</em>
-                    </>
-                  )}
-                </h1>
-                <p className={active.phase ? "preview" : ""}>
-                  {active.description}
-                </p>
-                {active.phase > 0 && (
-                  <button className="back" onClick={() => select("Home")}>
-                    ← Back to home
-                  </button>
-                )}
-              </motion.div>
-              <div className="telemetry">
-                <small>SYS / 0{active.phase}</small>
-                <span />
-                <small>ORBIT &nbsp; // &nbsp; 01</small>
+                <div className="cards">
+                  {sections.slice(1, 4).map(({ name, icon: Icon, phase }) => (
+                    <button
+                      key={name}
+                      className="glass card"
+                      aria-pressed={selected === name}
+                      onClick={() => navigate(name)}
+                    >
+                      <Icon />
+                      <ArrowUpRight size={17} />
+                      <h3>{name}</h3>
+                      <small>
+                        {phase === 1 ? "Available" : "Phase 0" + phase}
+                      </small>
+                    </button>
+                  ))}
+                </div>
               </div>
-            </Panel>
-            <div className="section-title">
-              <h3>Explore Orbit</h3>
-              <small>Roadmap</small>
-            </div>
-            <div className="cards">
-              {sections.slice(1, 4).map(({ name, icon: Icon, phase }) => (
-                <button
-                  key={name}
-                  className="glass card"
-                  aria-pressed={selected === name}
-                  onClick={() => select(name)}
-                >
-                  <Icon />
-                  <ArrowUpRight size={17} />
-                  <h3>{name}</h3>
-                  <small>Phase 0{phase}</small>
-                </button>
-              ))}
-            </div>
-          </div>
-          {open && (
+            </>
+          )}
+          {(open || (!session && selected === "Comms")) && (
             <Panel className="account">
               {loading ? (
                 <p>Checking session…</p>
@@ -248,7 +297,7 @@ function Dashboard() {
                   <div className="eyebrow">
                     <UserRound size={16} /> My account
                   </div>
-                  <h2>Welcome, {user.name}</h2>
+                  <h2>Welcome, {live.inbox?.me.name ?? user.name}</h2>
                   <Status online>Signed in</Status>
                   <Stat
                     label="Member since"
@@ -260,6 +309,19 @@ function Dashboard() {
                     onClick={async () => {
                       try {
                         await request("logout", {});
+                        try {
+                          sessionStorage.removeItem("orbit-outbox:" + user.id);
+                          if (localStorage.getItem("orbit-alert:" + user.id)) {
+                            localStorage.removeItem("orbit-alert:" + user.id);
+                            const reg =
+                              await navigator.serviceWorker?.getRegistration();
+                            const subscription =
+                              await reg?.pushManager?.getSubscription();
+                            if (subscription) await subscription.unsubscribe();
+                          }
+                        } catch {
+                          console.warn("Could not clear browser preferences");
+                        }
                         enter(null);
                         setError("");
                       } catch {
@@ -272,7 +334,12 @@ function Dashboard() {
                   {error && <p role="alert">{error}</p>}
                 </>
               ) : (
-                <Access enter={enter} />
+                <Access
+                  enter={(s) => {
+                    enter(s);
+                    if (selected === "Comms") setOpen(false);
+                  }}
+                />
               )}
             </Panel>
           )}

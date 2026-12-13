@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowRight, ShieldCheck } from "lucide-react";
-import { Issued, Options, Session, type User } from "@orbit/shared-types";
+import { Issued, Options, Session, type Login } from "@orbit/shared-types";
 export async function request(route: string, body?: object) {
   const res = await fetch(
     "/api/auth/" + route,
@@ -58,7 +58,7 @@ declare global {
     };
   }
 }
-export function Access({ enter }: { enter: (user: User) => void }) {
+export function Access({ enter }: { enter: (user: Login) => void }) {
   const {
     data: options,
     isError,
@@ -86,7 +86,7 @@ export function Access({ enter }: { enter: (user: User) => void }) {
       if (route === "challenge") {
         setHint(Issued.parse(data).devCode ?? "");
         setSent(true);
-      } else enter(Session.parse(data).user);
+      } else enter(Session.parse(data));
     } catch (e) {
       setError(e instanceof Error ? e.message : "Sign-in failed");
     } finally {

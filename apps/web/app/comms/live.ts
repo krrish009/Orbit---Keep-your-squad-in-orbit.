@@ -30,6 +30,7 @@ export function useLive(login: Login | null, visible: boolean) {
   const [revision, bump] = useState(0);
   const [queue, setQueue] = useState<Pending[]>([]);
   const [failed, fail] = useState("");
+  const [atEnd, setAtEnd] = useState(true);
   const [awake, wake] = useState(true);
   const socket = useRef<Socket | null>(null);
   const selected = visible ? room : "";
@@ -95,6 +96,10 @@ export function useLive(login: Login | null, visible: boolean) {
       wake(!document.hidden);
       if (!document.hidden) update();
     }
+    const offline = () => live.disconnect();
+    const reconnect = () => live.connect();
+    window.addEventListener("offline", offline);
+    window.addEventListener("online", reconnect);
     document.addEventListener("visibilitychange", focus);
     live.on("connect", () => {
       setConnected(true);
@@ -122,14 +127,12 @@ export function useLive(login: Login | null, visible: boolean) {
         "Notification" in window &&
         Notification.permission === "granted"
       ) {
-        void navigator.serviceWorker
-          ?.getRegistration()
-          .then((reg) =>
-            reg?.showNotification("Orbit", {
-              body: "New message in Comms",
-              tag: "orbit-comms",
-            }),
-          );
+        void navigator.serviceWorker?.getRegistration().then((reg) =>
+          reg?.showNotification("Orbit", {
+            body: "New message in Comms",
+            tag: "orbit-comms",
+          }),
+        );
       }
       update();
     });
@@ -150,6 +153,8 @@ export function useLive(login: Login | null, visible: boolean) {
       clearInterval(clean);
       clearTimeout(timer);
       document.removeEventListener("visibilitychange", focus);
+      window.removeEventListener("offline", offline);
+      window.removeEventListener("online", reconnect);
       live.removeAllListeners();
       live.disconnect();
       setConnected(false);
@@ -172,11 +177,21 @@ export function useLive(login: Login | null, visible: boolean) {
   }, [connected, revision, request]);
   const current = inbox?.rooms.find((r) => r.id === selected);
   useEffect(() => {
+    if (
+      inbox &&
+      selected &&
+      !current &&
+      !inbox.rooms.some((r) => r.id === selected)
+    )
+      show([]);
+  }, [inbox, selected, current]);
+  useEffect(() => {
     show([]);
+    setAtEnd(true);
     setMore(false);
   }, [selected]);
   useEffect(() => {
-    if (!connected || !selected) return;
+    if (!connected || !selected || !current) return;
     let active = true;
     void request({ op: "history", room: selected })
       .then((value) => {
@@ -184,10 +199,13 @@ export function useLive(login: Login | null, visible: boolean) {
         const page = History.parse(value);
         show((prev) => {
           const older = prev.filter((m) => m.seq < (page[0]?.seq ?? 0));
-          return [...older, ...page];
+          return older.length &&
+            page.length === 50 &&
+            !prev.some((m) => m.id === page[0].id)
+            ? page
+            : [...older, ...page];
         });
-        if (page.length < 50) setMore(false);
-        else setMore(true);
+        setMore(page.length === 50);
       })
       .catch((e) => {
         if (active) warn(readable(e));
@@ -195,7 +213,7 @@ export function useLive(login: Login | null, visible: boolean) {
     return () => {
       active = false;
     };
-  }, [selected, revision, connected, request]);
+  }, [selected, revision, connected, request, current?.id]);
   const seen = useRef(new Map<string, number>());
   useEffect(() => {
     seen.current.clear();
@@ -205,7 +223,10 @@ export function useLive(login: Login | null, visible: boolean) {
     for (const r of inbox.rooms) {
       if (!r.unread) continue;
       const read =
-        r.id === current?.id && awake && items.at(-1)?.seq === r.latest;
+        r.id === current?.id &&
+        atEnd &&
+        awake &&
+        items.at(-1)?.seq === r.latest;
       const k = r.id + ":" + read;
       if (seen.current.get(k) === r.latest) continue;
       seen.current.set(k, r.latest);
@@ -216,7 +237,7 @@ export function useLive(login: Login | null, visible: boolean) {
         through: r.latest,
       }).catch(() => seen.current.delete(k));
     }
-  }, [inbox, connected, awake, current, items, request]);
+  }, [inbox, connected, awake, current, items, request, atEnd]);
   function save(next: Pending[]) {
     try {
       sessionStorage.setItem(key, JSON.stringify(next));
@@ -272,6 +293,7 @@ export function useLive(login: Login | null, visible: boolean) {
   return {
     inbox,
     current,
+    setAtEnd,
     choose,
     items,
     more,
