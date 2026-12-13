@@ -107,7 +107,7 @@ export function media(
           ContentType: "application/octet-stream",
         }),
       );
-      await sql`insert into pending_uploads(id,user_id,room,metadata) values(${id},${me.id},${room.data},${sql.json(meta)})`;
+      await sql`insert into pending_uploads(id,user_id,room,metadata) values(${id},${me.id},${room.data},${JSON.stringify(meta)}::jsonb)`;
       return meta;
     },
   );

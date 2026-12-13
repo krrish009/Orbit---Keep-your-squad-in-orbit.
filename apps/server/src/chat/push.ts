@@ -40,7 +40,7 @@ export function pushRoutes(
     if (remove)
       await db.$client`delete from push_devices where endpoint=${endpoint} and user_id=${user.id}`;
     else
-      await db.$client`insert into push_devices(endpoint,user_id,keys_json) values(${endpoint},${user.id},${db.$client.json(keys)}) on conflict(endpoint) do update set user_id=excluded.user_id,keys_json=excluded.keys_json`;
+      await db.$client`insert into push_devices(endpoint,user_id,keys_json) values(${endpoint},${user.id},${JSON.stringify(keys)}::jsonb) on conflict(endpoint) do update set user_id=excluded.user_id,keys_json=excluded.keys_json`;
     return { ok: true };
   });
 }

@@ -31,7 +31,7 @@ export async function send(ctx: Context, a: Pending) {
     }
     const [message] =
       await tx`insert into messages(conversation_id,sender_id,type,payload,client_msg_id,reply_id)
- values(${a.room},${user},${file ? "file" : "text"},${tx.json({ text: a.body, file })},${a.client},${a.reply ?? null}) returning id`;
+ values(${a.room},${user},${file ? "file" : "text"},${JSON.stringify({ text: a.body, file })}::jsonb,${a.client},${a.reply ?? null}) returning id`;
     if (file)
       await tx`insert into attachments(id,message_id,object_key,mime,bytes) values(${file.id},${message.id},${file.id},${file.mime},${file.bytes})`;
     return true;

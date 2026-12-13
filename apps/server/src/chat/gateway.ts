@@ -32,6 +32,7 @@ export function gateway(
   const sub = redis.duplicate();
   const io = new Server(app.server, {
     path: "/api/live",
+    addTrailingSlash: false,
     transports: ["websocket"],
     maxHttpBufferSize: 32768,
     adapter: createAdapter(redis, sub),
