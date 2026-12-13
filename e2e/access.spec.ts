@@ -1,0 +1,75 @@
+import { test, expect } from "@playwright/test";
+const phone = () => "+1555" + Math.floor(1000000 + Math.random() * 9000000);
+test("sign in, restore a session and sign out", async ({ page }) => {
+  await page.goto("/");
+  await page.getByLabel("Phone number").fill(phone());
+  await page.getByRole("button", { name: "Get test code" }).click();
+  const code = await page.locator("output").innerText();
+  await page.getByLabel("Verification code").fill(code.slice(-6));
+  await page.getByRole("button", { name: "Verify code" }).click();
+  await expect(page.getByText("Signed in", { exact: true })).toBeVisible();
+  await page.reload();
+  await page.getByRole("button", { name: "Sign out" }).click();
+  await expect(page.getByLabel("Phone number")).toBeVisible();
+});
+test("mobile preferences persist without horizontal overflow", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto("/");
+  await page.getByLabel("Display settings").click();
+  await page.getByRole("combobox").selectOption("Study");
+  await page.getByLabel("Lite mode").check();
+  await page.reload();
+  await expect(page.locator(".shell")).toHaveAttribute("data-mode", "Study");
+  await expect(page.locator(".shell")).toHaveAttribute("data-lite", "true");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
+    375,
+  );
+});
+test("reject cross-origin submissions, OTP replay and old refresh cookies", async ({
+  request,
+}) => {
+  const headers = { "x-orbit": "1", origin: "http://localhost:3000" };
+  const number = phone();
+  const data = { phone: number };
+  expect(
+    (
+      await request.post("/api/auth/challenge", {
+        data,
+        headers: { ...headers, origin: "https://invalid.example" },
+      })
+    ).status(),
+  ).toBe(403);
+  const { devCode } = await (
+    await request.post("/api/auth/challenge", { headers, data })
+  ).json();
+  const verify = () =>
+    request.post("/api/auth/verify", {
+      headers,
+      data: { ...data, code: devCode },
+    });
+  const login = await verify();
+  expect(login.ok()).toBe(true);
+  const { token } = await login.json();
+  const cookie = login.headers()["set-cookie"].split(";")[0];
+  const me = () =>
+    request.get("/api/users/me", {
+      headers: { Authorization: "Bearer " + token },
+    });
+  expect((await me()).status()).toBe(200);
+  expect((await verify()).status()).toBe(401);
+  expect(
+    (await request.post("/api/auth/refresh", { headers, data: {} })).status(),
+  ).toBe(200);
+  expect(
+    (
+      await request.post("/api/auth/refresh", {
+        headers: { ...headers, cookie },
+        data: {},
+      })
+    ).status(),
+  ).toBe(401);
+  await request.post("/api/auth/logout", { headers, data: {} });
+  expect((await me()).status()).toBe(401);
+});
