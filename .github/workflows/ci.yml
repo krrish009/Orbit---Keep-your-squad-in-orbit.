@@ -15,11 +15,14 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm lint && pnpm typecheck && pnpm test && pnpm build
       - run: pnpm exec playwright install --with-deps chromium
-      - run: docker compose up -d --wait db redis minio
-      - name: Exercise authentication through the web proxy
+      - run: docker compose up -d --wait db redis minio livekit
+      - name: Exercise authentication, messaging and live media
         run: |
           pnpm dev > /tmp/orbit.log 2>&1 &
           curl --retry 30 --retry-all-errors --retry-delay 2 -fsS http://localhost:3000/api/health
+          curl --retry 10 --retry-all-errors --retry-delay 2 -fsS http://127.0.0.1:7880
           pnpm e2e
       - if: failure()
-        run: tail -100 /tmp/orbit.log || true
+        run: |
+          tail -50 /tmp/orbit.log || true
+          docker compose logs --tail=60 livekit | grep -Ei "client|ice|error|warn|rtc" | grep -viE "secret|token" || true

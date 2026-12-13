@@ -128,7 +128,13 @@ export function useMedia(pass: Admission, leave: (reason?: string) => void) {
           }
         }
         if (!alive) await session.disconnect();
-      } catch {
+      } catch (error) {
+        if (alive && error instanceof Error)
+          console.warn(
+            "Media connection error",
+            error.name,
+            error.message.split("?")[0].slice(0, 140),
+          );
         if (alive)
           exit.current(
             "Could not connect to LiveKit. Check the call server and retry.",

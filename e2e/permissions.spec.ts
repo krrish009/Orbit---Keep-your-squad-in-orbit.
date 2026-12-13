@@ -49,6 +49,35 @@ test("isolate conversations and attachments, deduplicate retries and reject unau
     );
     const { value: room } = await a.act("dm", { peer: b.id });
     expect((await b.act("dm", { peer: a.id })).value).toBe(room);
+    const started = await a.act("call:invite", { room, mode: "voice" });
+    expect(started.ok).toBe(true);
+    const call = started.value.id;
+    expect((await a.act("call:invite", { room, mode: "video" })).ok).toBe(
+      false,
+    );
+    expect((await outsider.act("call:join", { call })).ok).toBe(false);
+    expect((await outsider.act("call:list")).value).toHaveLength(0);
+    expect((await b.act("call:list")).value[0].id).toBe(call);
+    expect((await b.act("call:decline", { call })).ok).toBe(true);
+    expect((await a.act("call:list")).value[0].outcome).toBe("declined");
+    expect((await b.act("call:join", { call })).ok).toBe(false);
+    const group = (
+      await a.act("group", { title: "Test group", members: [b.id] })
+    ).value;
+    const groupCall = (
+      await a.act("call:invite", { room: group, mode: "video" })
+    ).value.id;
+    expect((await b.act("call:join", { call: groupCall })).ok).toBe(true);
+    expect((await b.act("call:heartbeat", { call: groupCall })).ok).toBe(true);
+    expect(
+      (await a.act("manage", { room: group, action: "remove", peer: b.id })).ok,
+    ).toBe(true);
+    expect((await b.act("call:heartbeat", { call: groupCall })).ok).toBe(false);
+    expect(
+      (await a.act("call:list")).value.find(
+        (c: { id: string }) => c.id === groupCall,
+      ).outcome,
+    ).toBe("ended");
     const upload = async (token: string) =>
       request.post("/api/media", {
         data: Buffer.from("test"),

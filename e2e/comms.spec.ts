@@ -1,25 +1,5 @@
-import { test, expect, type Page } from "@playwright/test";
-async function member(page: Page, name: string) {
-  await page.goto("/");
-  await page
-    .getByLabel("Phone number")
-    .fill("+1555" + Math.floor(1000000 + Math.random() * 9000000));
-  await page.getByRole("button", { name: "Get test code" }).click();
-  await page
-    .getByLabel("Verification code")
-    .fill((await page.locator("output").innerText()).slice(-6));
-  await page.getByRole("button", { name: "Verify code" }).click();
-  await expect(page.getByText("Signed in", { exact: true })).toBeVisible();
-  await page
-    .getByRole("navigation")
-    .getByRole("button", { name: "Comms" })
-    .click();
-  await page.getByLabel("Open Squad").click();
-  await page.getByLabel("Display name").fill(name);
-  await page.getByRole("button", { name: "Save", exact: true }).click();
-  await expect(page.getByText("Saved", { exact: true })).toBeVisible();
-  return page.locator(".code b").innerText();
-}
+import { test, expect } from "@playwright/test";
+import { member } from "./member";
 test("two separate accounts exchange messages, reactions, files and group invitations", async ({
   browser,
 }) => {
@@ -58,13 +38,11 @@ test("two separate accounts exchange messages, reactions, files and group invita
     await field.fill("Meet at seven?");
     await a.getByLabel("Save edit").click();
     await expect(b.locator("blockquote")).toHaveText("Meet at seven?");
-    await a
-      .locator("input[type=file]")
-      .setInputFiles({
-        name: "plan.txt",
-        mimeType: "text/plain",
-        buffer: Buffer.from("Bring snacks"),
-      });
+    await a.locator("input[type=file]").setInputFiles({
+      name: "plan.txt",
+      mimeType: "text/plain",
+      buffer: Buffer.from("Bring snacks"),
+    });
     await b.getByRole("button", { name: /plan.txt/ }).click();
     await expect(b.getByRole("link", { name: /plan.txt/ })).toBeVisible();
     expect(await b.evaluate(() => document.documentElement.scrollWidth)).toBe(

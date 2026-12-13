@@ -1,0 +1,110 @@
+import { test, expect, type Page } from "@playwright/test";
+import { member } from "./member";
+const click = (page: Page, name: string) =>
+  page.getByRole("button", { name, exact: true }).click({ timeout: 20000 });
+test(
+  process.env.ORBIT_TEST_UNAVAILABLE === "1"
+    ? "recover from unavailable LiveKit"
+    : "invite, answer, exchange real media, react and hang up",
+  async ({ browser }) => {
+    test.setTimeout(120000);
+    const a = await browser.newPage(),
+      b = await browser.newPage({ viewport: { width: 390, height: 844 } });
+    for (const page of [a, b]) {
+      await page
+        .context()
+        .grantPermissions(["camera", "microphone"], {
+          origin: "http://localhost:3000",
+        });
+      page.on("console", (entry) => {
+        const msg = entry.text();
+        if (
+          /Media connection error|ICE failed|could not connect|rtc connection/i.test(
+            msg,
+          ) &&
+          !/token|secret|eyJ/.test(msg)
+        )
+          console.log(msg.slice(0, 175));
+      });
+      page.on("pageerror", (e) =>
+        console.log(e.name, e.message.split("?")[0].slice(0, 100)),
+      );
+    }
+    try {
+      const code = await member(a, "Asha");
+      await member(b, "Dev");
+      await b.getByLabel("Squad code").fill(code);
+      await click(b, "Send invite");
+      await click(a, "Accept");
+      await click(a, "Message Dev");
+      await click(b, "Close panel");
+      await click(a, "Video call Dev");
+      if (process.env.ORBIT_TEST_UNAVAILABLE === "1") {
+        await expect(a.locator(".call-issue")).toBeVisible({ timeout: 30000 });
+        await click(a, "Dismiss call error");
+        await click(a, "Calls");
+        await expect(a.getByText(/Outgoing/)).toBeVisible();
+        return;
+      }
+      await click(b, "Answer");
+      for (const page of [a, b]) {
+        await expect(page.locator(".participant")).toHaveCount(2, {
+          timeout: 25000,
+        });
+        await expect(page.locator("audio[data-speaker]")).toHaveCount(1);
+        const remote = page.locator(".participant[data-local=false] video");
+        await expect(remote).toHaveCount(1);
+        await expect
+          .poll(
+            () => remote.evaluate((e) => (e as HTMLVideoElement).videoWidth),
+            { timeout: 20000 },
+          )
+          .toBeGreaterThan(0);
+      }
+      await click(a, "Mute");
+      await expect(a.getByLabel("Unmute", { exact: true })).toBeVisible();
+      await click(a, "Unmute");
+      await click(b, "Raise hand");
+      await expect(a.getByLabel("Hand raised")).toBeVisible();
+      await click(a, "Reactions");
+      await a.locator(".reaction-picker button").first().click();
+      await expect(b.locator(".call-bursts")).toContainText("Asha");
+      await click(a, "Bubbles");
+      await expect(a.locator(".call-grid")).toHaveAttribute(
+        "data-layout",
+        "Bubbles",
+      );
+      await click(a, "Spotlight");
+      await click(a, "Share screen");
+      await expect(
+        b.locator(".participant[data-screen=true] video"),
+      ).toHaveCount(1, { timeout: 18000 });
+      await click(a, "Stop sharing");
+      await click(a, "Low data");
+      await expect(a.locator(".low-label")).toBeVisible();
+      await click(a, "End call");
+      await expect(b.locator(".call-stage")).toHaveCount(0);
+      await click(a, "Calls");
+      await expect(a.getByText(/Outgoing · ended/)).toBeVisible();
+      await click(a, "Voice call Dev");
+      await click(b, "Answer");
+      await expect(a.locator("audio[data-speaker]")).toHaveCount(1, {
+        timeout: 20000,
+      });
+      await expect(a.locator(".participant video")).toHaveCount(0);
+      await click(b, "End call");
+      await expect(a.locator(".call-stage")).toHaveCount(0);
+    } catch (error) {
+      for (const page of [a, b])
+        console.log(
+          await page
+            .locator(".call-stage,.incoming,.call-issue")
+            .allTextContents(),
+        );
+      throw error;
+    } finally {
+      await a.close();
+      await b.close();
+    }
+  },
+);

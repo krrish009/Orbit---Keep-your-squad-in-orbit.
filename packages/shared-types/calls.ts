@@ -34,7 +34,7 @@ export const callCommands = [
 export const Gesture = z.discriminatedUnion("kind", [
   z.object({
     kind: z.literal("reaction"),
-    icon: z.enum(["👏", "❤️", "😂", "🎉", "👍", "🔥"]),
+    icon: z.enum(["😮", "❤️", "😂", "🎉", "👍", "🔥"]),
   }),
   z.object({ kind: z.literal("hand"), up: z.boolean() }),
 ]);
