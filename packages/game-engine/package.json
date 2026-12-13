@@ -1,0 +1,10 @@
+{
+  "name": "@orbit/game-engine",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {},
+  "exports": "./index.ts"
+}

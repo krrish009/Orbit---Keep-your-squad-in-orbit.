@@ -1,0 +1,14 @@
+{
+  "name": "@orbit/ui",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "react": "^19",
+    "@types/react": "^19",
+    "lucide-react": "^0.560"
+  },
+  "exports": "./index.tsx"
+}
