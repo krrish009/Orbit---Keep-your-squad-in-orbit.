@@ -19,6 +19,7 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "framer-motion": "^12",
+    "livekit-client": "^2.26.3",
     "lucide-react": "^0.560",
     "next": "^16",
     "react": "^19",

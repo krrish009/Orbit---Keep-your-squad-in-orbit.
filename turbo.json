@@ -10,6 +10,7 @@
         "JWT_SECRET",
         "GOOGLE_CLIENT_ID",
         "TWILIO_*",
+        "LIVEKIT_*",
         "S3_*",
         "MINIO_*",
         "VAPID_*",
