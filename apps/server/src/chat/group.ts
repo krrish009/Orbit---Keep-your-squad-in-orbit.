@@ -1,3 +1,4 @@
+import { revokeMembership } from "../calls/lifecycle";
 import type { Action } from "@orbit/shared-types";
 import { Rejected, type Context } from "./gateway";
 import { requireFriends } from "./squad";
@@ -66,5 +67,7 @@ export async function manage(
     } else throw new Rejected("Invalid action or group full.");
     return ids;
   });
+  if (a.action === "remove" || a.action === "leave")
+    await revokeMembership(ctx, a.room, a.action === "leave" ? user : a.peer!);
   notify(targets);
 }

@@ -1,9 +1,11 @@
+import { revokeMembership } from "../calls/lifecycle";
 import type { Action } from "@orbit/shared-types";
 import { Rejected, type Context } from "./gateway";
 export async function friendship(
-  { sql, user, notify }: Context,
+  ctx: Context,
   a: Extract<Action, { op: "invite" | "friend" }>,
 ) {
+  const { sql, user, notify } = ctx;
   if (a.op === "invite") {
     const [peer] =
       await sql`insert into friendships(user_id,friend_id,status) select ${user},id,'pending' from users where code=${a.code} and id<>${user} on conflict do nothing returning friend_id`;
@@ -15,6 +17,11 @@ export async function friendship(
         ? await sql`update friendships set status='accepted' where friend_id=${user} and user_id=${a.peer} and status='pending' returning *`
         : await sql`delete from friendships where ((friend_id=${user} and user_id=${a.peer}) or (friend_id=${a.peer} and user_id=${user})) and status<>'blocked' returning *`;
     if (!rows.length) throw new Rejected("Request no longer available.");
+    if (a.action === "remove") {
+      const [dm] =
+        await sql`select id from conversations where dm_key=${[user, a.peer].sort().join(":")}`;
+      if (dm) await revokeMembership(ctx, dm.id, user);
+    }
     notify([user, a.peer]);
   }
 }

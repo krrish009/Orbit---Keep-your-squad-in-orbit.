@@ -67,3 +67,15 @@ export async function sweep(sql: Pool) {
     await sql`select p.call_id,p.user_id from call_participants p join calls c on c.id=p.call_id where c.ended_at is null and p.left_at is null and p.seen_at<now()-interval '90 seconds'`;
   for (const row of stale) await leave(sql, row.call_id, row.user_id);
 }
+
+export async function revokeMembership(
+  ctx: Context,
+  room: string,
+  user: string,
+) {
+  const [row] =
+    await ctx.sql`select c.id,p.joined_at from calls c join call_participants p on p.call_id=c.id where c.ended_at is null and c.conversation_id=${room} and p.user_id=${user}`;
+  if (!row) return;
+  const result = await leave(ctx.sql, row.id, user, !row.joined_at);
+  if (result) ctx.notify(result.ids, "call:end", room);
+}
