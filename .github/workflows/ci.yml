@@ -1,0 +1,25 @@
+name: Orbit checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: pnpm/action-setup@v4
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint && pnpm typecheck && pnpm test && pnpm build
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: docker compose up -d --wait db redis
+      - name: Exercise authentication through the web proxy
+        run: |
+          pnpm dev > /tmp/orbit.log 2>&1 &
+          curl --retry 30 --retry-all-errors --retry-delay 2 -fsS http://localhost:3000/api/health
+          pnpm e2e
+      - if: failure()
+        run: tail -100 /tmp/orbit.log || true
