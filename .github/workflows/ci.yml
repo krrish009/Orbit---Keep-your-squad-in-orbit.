@@ -15,7 +15,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm lint && pnpm typecheck && pnpm test && pnpm build
       - run: pnpm exec playwright install --with-deps chromium
-      - run: docker compose up -d --wait db redis
+      - run: docker compose up -d --wait db redis minio
       - name: Exercise authentication through the web proxy
         run: |
           pnpm dev > /tmp/orbit.log 2>&1 &

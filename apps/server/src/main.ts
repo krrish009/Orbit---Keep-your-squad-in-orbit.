@@ -1,3 +1,4 @@
+import { settings } from "./config";
 import { gateway } from "./chat/gateway";
 import { handle } from "./chat";
 import { media } from "./chat/media";
@@ -9,7 +10,6 @@ import limit from "@fastify/rate-limit";
 import { Redis } from "ioredis";
 import { Challenge, Verify, Google } from "@orbit/shared-types";
 import { connect } from "./database";
-import { settings } from "./config";
 import { sessions } from "./sessions";
 import { providers } from "./providers";
 

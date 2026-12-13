@@ -26,6 +26,9 @@ importers:
       prettier:
         specifier: ^3
         version: 3.10.2
+      socket.io-client:
+        specifier: ^4.8.4
+        version: 4.8.4(supports-color@7.2.0)
       turbo:
         specifier: ^2
         version: 2.11.14

@@ -5,7 +5,13 @@ export default defineConfig({
   timeout: 60000,
   use: {
     baseURL: "http://localhost:3000",
-    launchOptions: { executablePath: process.env.CHROMIUM_PATH },
+    launchOptions: {
+      executablePath: process.env.CHROMIUM_PATH,
+      args: [
+        "--use-fake-device-for-media-stream",
+        "--use-fake-ui-for-media-stream",
+      ],
+    },
   },
   expect: { timeout: 12000 },
 });
