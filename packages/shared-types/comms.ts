@@ -146,3 +146,8 @@ export type Pending = z.infer<typeof Send>;
 export type Snapshot = z.infer<typeof Inbox>;
 export type Notice = z.infer<typeof Notify>;
 export type Login = z.infer<typeof import("./index").Session>;
+export const Push = z.object({
+  endpoint: z.url().max(2048),
+  keys: z.object({ p256dh: z.string().max(150), auth: z.string().max(100) }),
+  remove: z.boolean().optional(),
+});

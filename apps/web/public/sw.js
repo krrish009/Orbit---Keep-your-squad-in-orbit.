@@ -19,3 +19,15 @@ self.addEventListener("fetch", (event) => {
     ),
   );
 });
+self.addEventListener("push", (event) =>
+  event.waitUntil(
+    self.registration.showNotification("Orbit", {
+      body: "New message in Comms",
+      tag: "orbit-comms",
+    }),
+  ),
+);
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  event.waitUntil(self.clients.openWindow("/?comms=1"));
+});

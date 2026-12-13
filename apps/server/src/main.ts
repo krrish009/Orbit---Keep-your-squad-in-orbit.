@@ -1,3 +1,8 @@
+import { gateway } from "./chat/gateway";
+import { handle } from "./chat";
+import { media } from "./chat/media";
+import { presence } from "./chat/presence";
+import { pushRoutes } from "./chat/push";
 import Fastify, { type FastifyReply } from "fastify";
 import cookie from "@fastify/cookie";
 import limit from "@fastify/rate-limit";
@@ -27,14 +32,12 @@ app.addHook("onRequest", async (req, res) => {
 app.setErrorHandler((error: Error & { statusCode?: number }, req, res) => {
   const status = error.statusCode ?? 503;
   req.log.error({ status, kind: error.name }, "Request failed");
-  res
-    .code(status)
-    .send({
-      error:
-        status === 429
-          ? "Too many attempts. Try again later."
-          : "Request failed. Check your details or try again later.",
-    });
+  res.code(status).send({
+    error:
+      status === 429
+        ? "Too many attempts. Try again later."
+        : "Request failed. Check your details or try again later.",
+  });
 });
 const reject = (r: FastifyReply) =>
   r.code(401).send({ error: "Invalid or expired credentials." });
@@ -107,6 +110,9 @@ app.get(
       req.headers.authorization?.replace(/^Bearer /, "") ?? "",
     )) ?? reject(res),
 );
+gateway(app, db, redis, config.origin, store.current, handle, presence);
+media(app, db, redis, config, store.current);
+pushRoutes(app, db, store.current);
 app.addHook("onClose", async () => {
   redis.disconnect();
   await db.$client.end();

@@ -31,7 +31,7 @@ export async function presence(
 export async function contacts(ctx: Context) {
   const { user, sql } = ctx;
   const rows =
-    await sql`select p.*,case when f.status='accepted' then 'accepted' when f.user_id=${user} then 'outgoing' else 'incoming' end status,case when f.status='accepted' then u.last_seen end as last
+    await sql`select p.*,case when f.status='accepted' then 'accepted' when f.user_id=${user} then 'outgoing' else 'incoming' end status,case when f.status='accepted' then u.last_seen::text end as last
  from friendships f join public_profiles p on p.id=case when f.user_id=${user} then f.friend_id else f.user_id end join users u on u.id=p.id
  where ${user} in(f.user_id,f.friend_id) and f.status<>'blocked' order by p.name`;
   return Promise.all(

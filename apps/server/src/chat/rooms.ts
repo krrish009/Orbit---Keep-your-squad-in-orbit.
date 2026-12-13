@@ -36,7 +36,7 @@ export async function rooms({ sql, user }: Context) {
  (select json_agg(p order by p.name) from conversation_members b join public_profiles p on p.id=b.user_id where b.conversation_id=c.id) members,
  (select user_id from conversation_members where conversation_id=c.id and role='owner') as owner,
  case when m.deleted_at is not null then 'Message removed' else coalesce(nullif(left(m.payload->>'text',90),''),m.payload->'file'->>'name','') end as preview,
- coalesce(m.seq,0)::float8 as latest,coalesce(m.created_at,c.created_at) as updated,
+ coalesce(m.seq,0)::float8 as latest,coalesce(m.created_at,c.created_at)::text as updated,
  (select count(*)::int from messages x left join message_receipts r on r.message_id=x.id and r.user_id=${user} where x.conversation_id=c.id and x.sender_id<>${user} and x.deleted_at is null and r.read_at is null) unread
  from conversation_members cm join conversations c on cm.conversation_id=c.id
  left join lateral (select * from messages where conversation_id=c.id order by seq desc limit 1) m on true

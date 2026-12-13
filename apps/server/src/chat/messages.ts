@@ -46,7 +46,7 @@ export async function history(
 ) {
   await audience(ctx, room);
   const rows =
-    await ctx.sql`select m.id,m.seq::float8 seq,m.client_msg_id as client,m.sender_id author,m.payload->>'text' body,m.created_at as at,
+    await ctx.sql`select m.id,m.seq::float8 seq,m.client_msg_id as client,m.sender_id author,m.payload->>'text' body,m.created_at::text as at,
  m.edited_at is not null edited,m.deleted_at is not null deleted,m.payload->'file' as file,
  case when p.id is not null then json_build_object('author',p.sender_id,'body',case when p.deleted_at is not null then 'Message removed' else coalesce(nullif(left(p.payload->>'text',120),''),'Attachment') end) end reply,
  coalesce((select json_agg(json_build_object('emoji',emoji,'user',user_id)) from message_reactions where message_id=m.id),'[]') reactions,
