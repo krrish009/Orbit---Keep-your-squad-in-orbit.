@@ -1,6 +1,6 @@
 export default {
   devIndicators: false,
-  transpilePackages: ["@orbit/ui", "@orbit/shared-types"],
+  transpilePackages: ["@orbit/ui", "@orbit/shared-types", "@orbit/game-engine"],
   async rewrites() {
     return [
       {

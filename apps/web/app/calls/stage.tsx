@@ -1,3 +1,6 @@
+import { Arena } from "../arena";
+import { useArena } from "../arena/session";
+import { Gamepad2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import {
   Hand,
@@ -44,6 +47,7 @@ export default function Stage({
   active?: Call;
   leave: (reason?: string) => void;
 }) {
+  const arena = useArena();
   const media = useMedia(pass, leave);
   const { room, status, low, setLow, hands, warning, warn, signal, act } =
     media;
@@ -57,6 +61,7 @@ export default function Stage({
   return (
     <section
       className="call-stage"
+      data-gaming={arena.panel}
       role="dialog"
       aria-modal="true"
       aria-label="Live call"
@@ -69,6 +74,17 @@ export default function Stage({
             {(room?.remoteParticipants.size ?? 0) + 1} in room
           </span>
         </div>
+        <button
+          aria-label="In-call games"
+          aria-pressed={arena.panel}
+          onClick={() => {
+            if (!arena.panel) arena.choose(pass.room);
+            arena.toggle(!arena.panel);
+          }}
+        >
+          <Gamepad2 />
+          {arena.panel ? "Close" : "Arena"}
+        </button>
         {active?.answered && <Clock start={active.answered} />}
       </div>
       {room ? (
@@ -83,6 +99,7 @@ export default function Stage({
           Connecting to LiveKit…
         </div>
       )}
+      {arena.panel && <Arena compact />}
       {warning && (
         <div className="call-warning" role="alert">
           {warning}

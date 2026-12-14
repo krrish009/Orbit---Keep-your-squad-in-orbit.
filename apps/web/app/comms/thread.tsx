@@ -1,3 +1,4 @@
+import { Invite } from "../arena";
 import { Dial } from "../calls";
 import { useEffect, useRef, useState } from "react";
 import { useVirtualizer } from "@tanstack/react-virtual";
@@ -197,6 +198,9 @@ export function Thread({
                 <div className="bubble">
                   {!own && room.kind === "group" && <strong>{label}</strong>}
                   {m.reply && <blockquote>{m.reply.body}</blockquote>}
+                  {m.game && !m.deleted && (
+                    <Invite id={m.game} room={room.id} />
+                  )}
                   {m.file && <Attachment file={m.file} token={token} />}
                   <div className="body">
                     {m.deleted ? "Message removed" : m.body}
@@ -256,7 +260,7 @@ export function Thread({
                       >
                         <Reply />
                       </button>
-                      {own && (
+                      {own && !m.game && (
                         <>
                           <button
                             aria-label="Edit message"
