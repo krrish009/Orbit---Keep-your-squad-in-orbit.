@@ -1,4 +1,5 @@
 import { settings } from "./config";
+import { copilot } from "./ai/routes";
 import { sweep } from "./calls/lifecycle";
 import { gateway } from "./chat/gateway";
 import { handle } from "./chat";
@@ -113,6 +114,7 @@ app.get(
 );
 gateway(app, db, redis, config.origin, store.current, handle, presence);
 media(app, db, redis, config, store.current);
+copilot(app, db, redis, store.current);
 pushRoutes(app, db, store.current);
 const callsTimer = setInterval(
   () =>
