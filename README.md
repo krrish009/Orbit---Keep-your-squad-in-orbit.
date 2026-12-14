@@ -39,7 +39,7 @@ The Compose media server is for same-computer testing. Its development keys and 
 
 ## Play in Arena
 
-Sign in and create or select a conversation in Comms. Open **Arena**, select that conversation, then pick a game and an opponent. Choose **Invite to play** for Squad members or **Play bot** for practice. Invitations and results are visible to the conversation, including bot matches. A member can open a card in Comms to join, resume or watch. During a call, the Arena button places the game next to a participant filmstrip.
+Sign in and open **Arena**. If you have no conversations, **Solo practice** opens automatically. Pick a game and press **Play bot**. You can also select Solo practice from the conversation list at any time outside a call. Solo matches are private. For multiplayer, start a conversation in Comms and select it in Arena. Choose **Invite to play** for Squad members or **Play bot** for practice. Invitations and results are visible to the conversation, including bot matches. A member can open a card in Comms to join, resume or watch. During a call, the Arena button places the game next to a participant filmstrip.
 
 | Game             | Seats | How to play                                                                                                                                                                                                                              |
 | ---------------- | ----- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

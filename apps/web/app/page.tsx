@@ -163,6 +163,7 @@ function Dashboard() {
             visible={selected === "Arena" && !!session}
             callRoom={calls.pass?.room}
             navigate={() => navigate("Arena")}
+            comms={() => navigate("Comms")}
           >
             <CallContext.Provider value={calls}>
               <header inert={!!calls.pass}>

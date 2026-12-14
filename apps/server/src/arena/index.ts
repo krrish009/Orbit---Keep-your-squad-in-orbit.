@@ -6,6 +6,16 @@ import { create, summary, type Session } from "./store";
 import { play } from "./play";
 type ArenaAction = Extract<Action, { op: `game:${string}` }>;
 export async function arena(ctx: Context, a: ArenaAction) {
+  if (a.op === "game:practice") {
+    const { sql, user } = ctx;
+    return sql.begin(async (tx) => {
+      const key = "practice:" + user;
+      const [space] =
+        await tx`insert into conversations(kind,title,dm_key) values('world','Solo practice',${key}) on conflict(dm_key) do update set title=excluded.title returning id`;
+      await tx`insert into conversation_members(conversation_id,user_id) values(${space.id},${user}) on conflict do nothing`;
+      return space.id;
+    });
+  }
   if (a.op === "game:create") return create(ctx, a);
   const { sql, redis, user } = ctx;
   const ids = await (

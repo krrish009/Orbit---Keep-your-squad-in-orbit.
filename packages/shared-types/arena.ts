@@ -38,6 +38,7 @@ const id = z.uuid(),
   session = { room: id, id },
   move = z.string().min(1).max(40);
 export const arenaCommands = [
+  z.object({ op: z.literal("game:practice") }),
   z.object({
     op: z.literal("game:create"),
     room: id,

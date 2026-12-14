@@ -143,6 +143,22 @@ test("isolate conversations and attachments, deduplicate retries and reject unau
     expect((await (await download(b.token)).body()).toString()).toBe("test");
     expect((await a.act("delete", target)).ok).toBe(true);
     expect((await download(b.token)).status()).toBe(404);
+    const privateRoom = (await a.act("game:practice")).value;
+    expect((await a.act("game:practice")).value).toBe(privateRoom);
+    expect((await b.act("game:list", { room: privateRoom })).ok).toBe(false);
+    expect(
+      (
+        await a.act("game:create", {
+          room: privateRoom,
+          game: "grid",
+          level: "human",
+          seats: 2,
+        })
+      ).ok,
+    ).toBe(false);
+    expect(JSON.stringify((await a.act("inbox")).value.rooms)).not.toContain(
+      privateRoom,
+    );
     const join = { room, action: "join" };
     expect((await outsider.act("world", join)).ok).toBe(false);
     expect((await a.act("world", join)).value.xp).toBe(10);

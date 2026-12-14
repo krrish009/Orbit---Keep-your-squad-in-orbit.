@@ -9,6 +9,7 @@ import { Race } from "./ludo";
 import { useArena } from "./session";
 export function Arena({ compact = false }: { compact?: boolean }) {
   const {
+    solo,
     error,
     room,
     match: m,
@@ -106,10 +107,7 @@ export function Arena({ compact = false }: { compact?: boolean }) {
                       <strong>
                         +{m.level === "human" ? 25 : 5} XP · {lobby?.xp} total
                       </strong>
-                      <progress
-                        value={(lobby?.xp ?? 0) % 50 || 50}
-                        max={50}
-                      />
+                      <progress value={(lobby?.xp ?? 0) % 50 || 50} max={50} />
                     </>
                   )}
                   <button
@@ -143,17 +141,19 @@ export function Arena({ compact = false }: { compact?: boolean }) {
                   <Arcade key={m.id} game={m.game} b={b} />
                 ))}
               <div className="cheers">
-                <button
-                  onClick={() =>
-                    assistant.open({
-                      room: m.room,
-                      game: m.id,
-                      task: "Commentary",
-                    })
-                  }
-                >
-                  Commentary
-                </button>
+                {!solo && (
+                  <button
+                    onClick={() =>
+                      assistant.open({
+                        room: m.room,
+                        game: m.id,
+                        task: "Commentary",
+                      })
+                    }
+                  >
+                    Commentary
+                  </button>
+                )}
                 {(["👏", "🔥", "💫", "❤️"] as const).map((icon) => (
                   <button
                     key={icon}

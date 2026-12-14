@@ -23,6 +23,7 @@ export async function handle(ctx: Context, a: Action) {
       return move(ctx, a);
     case "call:studio":
       return studio(ctx, a);
+    case "game:practice":
     case "game:state":
     case "game:list":
     case "game:create":

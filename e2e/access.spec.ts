@@ -8,6 +8,20 @@ test("sign in, restore a session and sign out", async ({ page }) => {
   await page.getByLabel("Verification code").fill(code.slice(-6));
   await page.getByRole("button", { name: "Verify code" }).click();
   await expect(page.getByText("Signed in", { exact: true })).toBeVisible();
+  await page
+    .getByRole("navigation")
+    .getByRole("button", { name: "Arena" })
+    .click();
+  await expect(page.getByLabel("Opponent")).toHaveValue("easy");
+  await page.getByRole("button", { name: "Play bot", exact: true }).click();
+  await page.getByLabel("Cell 5", { exact: true }).click();
+  await expect(page.getByLabel("Cell 5", { exact: true })).toHaveText("X");
+  await expect(page.locator('.xo [data-mark="O"]')).toHaveCount(1);
+  await page.getByText("All matches", { exact: true }).click();
+  await page.locator('[data-game="sketch"]').click();
+  await expect(
+    page.getByRole("button", { name: "Open Comms", exact: true }),
+  ).toBeVisible();
   await page.reload();
   await page.getByRole("button", { name: "Sign out" }).click();
   await expect(page.getByLabel("Phone number")).toBeVisible();

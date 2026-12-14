@@ -71,7 +71,7 @@ export function LobbyPanel({ compact }: { compact: boolean }) {
   const state = useArena();
   const { room, rooms, lobby, choose, create, name, busy } = state;
   const [game, select] = useState<Slug>("grid"),
-    [level, difficulty] = useState<Level>("human"),
+    [preference, difficulty] = useState<Level>("human"),
     [seats, size] = useState(2);
   const [ai, setAI] = useState(false);
   const social = ["sketch", "either", "truth"].includes(game);
@@ -81,6 +81,12 @@ export function LobbyPanel({ compact }: { compact: boolean }) {
         ["ludo", "prism", "tricks", "truth", "either"].includes(game) ? 4 : 2,
       )
     : 0;
+  const practice = !!room && max < 2;
+  const level = social
+    ? "human"
+    : practice && preference === "human"
+      ? "easy"
+      : preference;
   const count = level === "human" ? Math.min(max, seats) : 2;
   const scores = lobby?.leaders.filter((v) => v.game === game) ?? [];
   return (
@@ -90,7 +96,7 @@ export function LobbyPanel({ compact }: { compact: boolean }) {
           <Gamepad2 />
           Arena
         </h2>
-        {!compact && (
+        {!compact && room && (
           <select
             aria-label="Arena conversation"
             value={room?.id ?? ""}
@@ -128,7 +134,15 @@ export function LobbyPanel({ compact }: { compact: boolean }) {
           );
         })}
       </div>
-      {room ? (
+      {room && practice && social ? (
+        <div className="matchmaking">
+          <p>
+            {titles[game]} needs a friend. Choose a Squad conversation or start
+            one in Comms.
+          </p>
+          <button onClick={state.comms}>Open Comms</button>
+        </div>
+      ) : room ? (
         <div className="matchmaking">
           <select
             disabled={social}
@@ -136,7 +150,7 @@ export function LobbyPanel({ compact }: { compact: boolean }) {
             value={level}
             onChange={(e) => difficulty(e.target.value as Level)}
           >
-            <option value="human">Squad</option>
+            {!practice && <option value="human">Squad</option>}
             <option value="easy">Easy bot</option>
             <option value="hard">
               {game === "chess" ? "Stockfish" : "Hard bot"}
@@ -176,14 +190,20 @@ export function LobbyPanel({ compact }: { compact: boolean }) {
             {level === "human" ? "Invite to play" : "Play bot"}
           </button>
         </div>
+      ) : state.error ? (
+        <button onClick={state.retryPractice}>Retry practice</button>
       ) : (
-        <p>Open Comms and start a conversation with a Squad member to play.</p>
+        <p role="status">Loading Arena…</p>
       )}
       <div className="arena-columns">
         <section>
           <h3>Matches</h3>
           {!lobby?.matches.length && (
-            <p>Start the first match in this conversation.</p>
+            <p>
+              {state.solo
+                ? "Choose a game and press Play bot. Your practice matches are private."
+                : "Start the first match in this conversation."}
+            </p>
           )}
           {lobby?.matches.map((m) => (
             <button

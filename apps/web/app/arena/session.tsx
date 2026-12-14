@@ -32,7 +32,34 @@ function useSession(
     [busy, setBusy] = useState(false),
     [version, reload] = useState(0);
   const [panel, toggle] = useState(false);
-  const rooms = inbox?.rooms ?? [];
+  const [practice, remember] = useState<{ owner: string; id: string }>();
+  const [retry, again] = useState(0);
+  const soloId = practice?.owner === user ? practice.id : undefined;
+  useEffect(() => {
+    if (!visible || !connected || !user || soloId || callRoom) return;
+    let active = true;
+    void request({ op: "game:practice" })
+      .then((value) => {
+        if (active) {
+          remember({ owner: user, id: RoomId.parse(value) });
+          warn("");
+        }
+      })
+      .catch((e) => {
+        if (active) warn(readable(e));
+      });
+    return () => {
+      active = false;
+    };
+  }, [visible, connected, user, soloId, callRoom, request, retry]);
+  const rooms = (inbox?.rooms ?? []).map(({ id, title, members }) => ({
+    id,
+    title,
+    members,
+  }));
+  if (soloId && inbox?.me.id === user && !callRoom)
+    rooms.push({ id: soloId, title: "Solo practice", members: [inbox.me] });
+
   const room =
     rooms.find((r) => r.id === (callRoom || live.current?.id || channel)) ??
     (!callRoom ? rooms[0] : undefined);
@@ -134,6 +161,8 @@ function useSession(
         : (person(id)?.name ?? "Former member");
   return {
     rooms,
+    solo: !!room && room.id === soloId,
+    retryPractice: () => again((n) => n + 1),
     room,
     user,
     match: match?.room === roomId && match?.id === target ? match : undefined,
@@ -154,6 +183,7 @@ function useSession(
   };
 }
 type ArenaState = ReturnType<typeof useSession> & {
+  comms: () => void;
   open: (room: string, id?: string) => void;
 };
 const Context = createContext<ArenaState | null>(null);
@@ -163,6 +193,7 @@ export function ArenaProvider({
   visible,
   callRoom,
   navigate,
+  comms,
   children,
 }: {
   live: Live;
@@ -170,6 +201,7 @@ export function ArenaProvider({
   visible: boolean;
   callRoom?: string;
   navigate: () => void;
+  comms: () => void;
   children: ReactNode;
 }) {
   const state = useSession(live, user, visible, callRoom);
@@ -177,6 +209,7 @@ export function ArenaProvider({
     <Context.Provider
       value={{
         ...state,
+        comms,
         open: (room, id) => {
           state.choose(room, id);
           navigate();
