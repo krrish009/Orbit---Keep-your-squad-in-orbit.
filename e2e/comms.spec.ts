@@ -68,6 +68,18 @@ test("two separate accounts exchange messages, reactions, files and group invita
       b.getByRole("log").getByText("Meet at six?", { exact: true }),
     ).toBeVisible();
     await expect(a.getByLabel("Read", { exact: true }).last()).toBeVisible();
+    await field.fill("@AI hello");
+    await field.press("Enter");
+    const assistant = a.getByRole("dialog");
+    await assistant
+      .getByRole("button", { name: "Search", exact: true })
+      .click();
+    await assistant.getByLabel("Copilot input").fill("six");
+    await assistant.getByRole("checkbox").check();
+    await assistant.getByText("Run Search", { exact: true }).click();
+    await expect(assistant.locator("summary").first()).toContainText("Asha");
+    await assistant.getByLabel("Close Copilot").click();
+    await field.fill("");
     await b.getByLabel("Message actions").last().click();
     await b.getByText("🔥", { exact: true }).click();
     await expect(a.getByText("🔥 1")).toBeVisible();

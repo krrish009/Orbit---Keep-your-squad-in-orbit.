@@ -1,6 +1,6 @@
 # Orbit · Keep your squad in orbit
 
-Phase 3 brings multiplayer games to conversations and LiveKit calls. Copilot and Worlds remain roadmap previews.
+Phase 4 adds opt-in Copilot tools for conversations, games and calls.
 
 ## Run locally
 
@@ -35,7 +35,7 @@ The Socket.IO endpoint uses WebSocket upgrades at `/api/live` without a trailing
 4. Low data pauses cameras and keeps audio and shared screens. Poor connection quality enables it automatically. After turning it off, restart your camera manually. LiveKit attempts to reconnect after interruptions. Use **Rejoin** in Calls to return to a still-active session after a reload.
 5. Ending a direct call disconnects both participants. A group continues while at least two people remain connected. Invitations expire after 45 seconds if unanswered. Sessions with no heartbeat expire after 90 seconds. The Calls tab lists up to 100 invitations, showing the outcome and elapsed time from answer to end.
 
-The Compose media server is for same-computer testing. Its development keys and loopback addresses must stay local. For remote users, configure a reachable LiveKit deployment with WSS, ICE connectivity and TURN as needed, and serve Orbit over HTTPS. Use a dedicated LiveKit project. Grant tokens are valid for 60 seconds and scoped to one room. The server requests media removal on departure. Previously issued tokens on self-hosted LiveKit can remain valid until expiry. Do not rely on this configuration for sensitive production calls. Calls are not recorded.
+The Compose media server is for same-computer testing. Its development keys and loopback addresses must stay local. For remote users, configure a reachable LiveKit deployment with WSS, ICE connectivity and TURN as needed, and serve Orbit over HTTPS. Use a dedicated LiveKit project. Grant tokens are valid for 60 seconds and scoped to one room. The server requests media removal on departure. Previously issued tokens on self-hosted LiveKit can remain valid until expiry. Do not rely on this configuration for sensitive production calls. Audio is not retained by Orbit. Opted-in speech recognition saves text transcripts.
 
 ## Play in Arena
 
@@ -79,7 +79,7 @@ Before public deployment, configure TLS and proxy-aware rate limits, verify real
 ## Workspace
 
 - `apps/web` contains Next.js App Router, Tailwind, Motion, Zustand and TanStack Query.
-- `apps/server` contains Fastify, Drizzle, PostgreSQL and Redis. The API applies twelve ordered SQL migrations on startup with an advisory lock and checksums. Append new migrations instead of editing applied files.
+- `apps/server` contains Fastify, Drizzle, PostgreSQL and Redis. The API applies thirteen ordered SQL migrations on startup with an advisory lock and checksums. Append new migrations instead of editing applied files.
 - `packages/shared-types` contains runtime Zod contracts. `packages/ui` contains shared interface components. `packages/game-engine` contains deterministic rules and player-specific views for all four games.
 - `e2e` exercises the real HTTP proxy, cookies and browser UI. Only run these tests against a local development database. They create test accounts.
 
@@ -97,6 +97,10 @@ pnpm e2e
 
 Vitest checks the migrations, auth boundaries, Comms commands, game rules, seeded replays and the Stockfish worker. Playwright covers account access, mobile layout, two-user chat, group controls, attachment permissions, voice recording with a simulated browser microphone, offline replay and unauthorized actions. GitHub Actions starts Postgres, Redis, MinIO and LiveKit. The call test uses separate Chromium sessions with simulated devices to check media delivery, controls and hang-up. Run pnpm e2e with all Compose services running.
 
-## Next milestone
+## Copilot
 
-Phase 4 covers Copilot. AI features are not enabled yet.
+Type `@AI` followed by a question in Comms or select the sparkle button to open a private request. Confirm what you want to share. Use the result as a draft and review it before sending. Search is limited to the selected conversation. It uses pgvector with 1,536-dimensional hashed word features. Claude expands queries with related concepts and generates cited answers when configured. Offline search is lexical. Old messages are indexed in batches of 100 per search. The local tone check is a basic filter. It does not block messages.
+
+Set `ANTHROPIC_API_KEY` and `ANTHROPIC_MODEL` in the root .env to enable Claude. Set `DEEPGRAM_API_KEY` for voice notes and captions. Never expose keys to the browser. Restart the server after changes. The default `AI_DAILY_TOKENS` is 50000 per user. The server reserves capacity before generation, logs token usage and audio byte counts, and caches matching text responses per user for five minutes in Redis. Speech is separately rate limited. Provider billing applies.
+
+Use the CC button during calls. Each speaker must enable their own microphone transcription. Only audio from consenting unmuted microphones is sent in five-second clips. Saved transcripts can be searched by room members and shared with Claude. Notes are opt-in, include the latest 100 caption segments and are posted to Comms after the call. Stopping captions prevents new capture. Already saved transcripts remain. Check your retention requirements before using this with personal data. Tests use provider fixtures without spending API credits.

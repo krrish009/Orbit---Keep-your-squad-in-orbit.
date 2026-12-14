@@ -49,6 +49,14 @@ test("isolate conversations and attachments, deduplicate retries and reject unau
     );
     const { value: room } = await a.act("dm", { peer: b.id });
     expect((await b.act("dm", { peer: a.id })).value).toBe(room);
+    const ai = async (token: string, consent: boolean, task = "Review tone") =>
+      request.post("/api/ai", {
+        headers: { ...headers, authorization: "Bearer " + token },
+        data: { room, task, input: "hello", consent },
+      });
+    expect((await ai(a.token, false)).status()).toBe(400);
+    expect((await ai(outsider.token, true)).status()).toBe(403);
+    expect((await ai(a.token, true)).status()).toBe(200);
     const started = await a.act("call:invite", { room, mode: "voice" });
     expect(started.ok).toBe(true);
     const call = started.value.id;

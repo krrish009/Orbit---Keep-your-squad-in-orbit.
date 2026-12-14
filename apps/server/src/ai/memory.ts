@@ -38,6 +38,14 @@ export async function records(
       await sql`select m.id,m.created_at::text at,left(m.payload->>'text',550) body,u.name,'message' kind from messages m join users u on u.id=m.sender_id where m.conversation_id=${room} and m.deleted_at is null and m.type='text' and (m.unlock_at is null or m.unlock_at<=now()) and (m.expires_at is null or m.expires_at>now()) order by seq desc limit 32`;
     return Source.array().parse(rows.reverse());
   }
+  const legacy =
+    await sql`select id,payload->>'text' body from messages where conversation_id=${room} and type='text' and deleted_at is null and embedding is null order by seq desc limit 100`;
+  if (legacy.length)
+    await sql.begin(async (tx) => {
+      for (const row of legacy)
+        if (row.body)
+          await tx`update messages set embedding=${vector(row.body)}::vector where id=${row.id} and embedding is null and deleted_at is null`;
+    });
   const v = vector(query);
   const rows = await sql`select id,at,body,name,kind from (
  select m.id,m.created_at::text at,left(m.payload->>'text',550) body,u.name,'message' kind,m.embedding <=> ${v}::vector distance from messages m join users u on u.id=m.sender_id
