@@ -24,10 +24,22 @@ export function speech(
       { call, enabled, notes } = input.data;
     if (enabled && !options().speech)
       throw new AIError("Speech is not configured.", 503);
+    if (enabled) {
+      const [prefs] =
+        await c.sql`select safe_mode from users where id=${c.user}`;
+      if (prefs?.safe_mode)
+        throw new AIError("Safe mode disables transcription.", 403);
+    }
     if (enabled && notes && !options().text)
       throw new AIError("Claude is not configured.", 503);
     await participant(c, call);
     await c.sql`update call_participants set consented_at=case when ${enabled} then now() end where user_id=${c.user} and call_id=${call}`;
+    if (enabled) {
+      const [prefs] =
+        await c.sql`select safe_mode from users where id=${c.user}`;
+      if (prefs?.safe_mode)
+        throw new AIError("Safe mode disables transcription.", 403);
+    }
     if (enabled && notes)
       await c.sql`update calls set notes_requested_by=coalesce(notes_requested_by,${c.user}) where id=${call}`;
     return { enabled };
@@ -76,7 +88,7 @@ export async function postNotes(
   if (!options().text) return;
   const sql = db.$client;
   const pending =
-    await sql`select a.id,a.conversation_id room,a.notes_requested_by as author from calls a where a.ended_at<now()-interval '3 seconds' and a.ended_at>now()-interval '1 day' and notes_requested_by is not null and exists(select 1 from call_transcripts where call_id=a.id) and not exists(select 1 from call_summaries where call_id=a.id) limit 12`;
+    await sql`select a.id,a.conversation_id room,a.notes_requested_by as author from calls a where a.ended_at<now()-interval '3 seconds' and a.ended_at>now()-interval '1 day' and exists(select 1 from users where id=a.notes_requested_by and not safe_mode) and notes_requested_by is not null and exists(select 1 from call_transcripts where call_id=a.id) and not exists(select 1 from call_summaries where call_id=a.id) limit 12`;
   for (const call of pending) {
     if (!(await redis.set("notes:" + call.id, "1", "EX", 300, "NX"))) continue;
     const c = { sql, user: call.author, redis };

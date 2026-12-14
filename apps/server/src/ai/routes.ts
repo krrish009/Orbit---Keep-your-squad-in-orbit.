@@ -16,6 +16,14 @@ export function copilot(
       req.headers.authorization?.replace(/^Bearer /, "") ?? "",
     );
     if (!user) throw new AIError("Sign in again.", 401);
+    const [prefs] =
+      await db.$client`select safe_mode from users where id=${user.id}`;
+    if (
+      prefs?.safe_mode &&
+      req.method === "POST" &&
+      req.url !== "/api/ai/consent"
+    )
+      throw new AIError("Safe mode disables external AI requests.", 403);
     return { user: user.id, sql: db.$client, redis };
   };
   app.register(async (api) => {

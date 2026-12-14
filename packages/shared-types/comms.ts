@@ -1,3 +1,4 @@
+import { Protect } from "./protection";
 import { Vault } from "./vault";
 import { Work } from "./work";
 import { WorldAction, Move } from "./worlds";
@@ -100,6 +101,7 @@ export const Send = z
   })
   .refine((v) => v.body || v.file);
 export const Command = z.discriminatedUnion("op", [
+  Protect,
   Vault,
   Work,
   WorldAction,

@@ -1,3 +1,4 @@
+import { protect, limits } from "../protection";
 import { vault } from "../vault";
 import { work } from "../work";
 import { world, move } from "../worlds";
@@ -18,6 +19,8 @@ import { receipt } from "./receipts";
 import { change } from "./actions";
 import { push } from "./push";
 export async function handle(ctx: Context, a: Action) {
+  if (a.op === "protect") return protect(ctx, a);
+  await limits(ctx, a);
   switch (a.op) {
     case "vault":
       return vault(ctx, a);
