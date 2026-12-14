@@ -47,7 +47,8 @@ export function Thread({
     [busy, setBusy] = useState(false);
   const [reply, quote] = useState<Item>(),
     [edit, revise] = useState<Item>(),
-    [menu, options] = useState("");
+    [menu, options] = useState(""),
+    [report, statusReport] = useState("");
   const list = useRef<HTMLDivElement>(null),
     field = useRef<HTMLTextAreaElement>(null),
     file = useRef<HTMLInputElement>(null);
@@ -165,6 +166,9 @@ export function Thread({
           </button>
         )}
       </div>
+      {report && (
+        <button onClick={() => statusReport("")}>{report} · Dismiss</button>
+      )}
       {live.more && (
         <button
           className="earlier"
@@ -249,6 +253,29 @@ export function Thread({
                   </div>
                   {menu === m.id && (
                     <div className="actions">
+                      {!own && (
+                        <button
+                          onClick={async () => {
+                            options("");
+                            const reason = prompt(
+                              "Why are you reporting this message? A moderator can review the message and reason.",
+                            )?.trim();
+                            if (
+                              reason &&
+                              (await run({
+                                op: "review",
+                                action: "report",
+                                room: room.id,
+                                message: m.id,
+                                reason,
+                              }))
+                            )
+                              statusReport("Report submitted");
+                          }}
+                        >
+                          Report
+                        </button>
+                      )}
                       {emojis.map((emoji) => (
                         <button
                           key={emoji}

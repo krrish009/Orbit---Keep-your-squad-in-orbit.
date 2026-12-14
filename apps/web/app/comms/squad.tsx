@@ -138,6 +138,22 @@ export function Squad({
                   : "Request sent"}
             </p>
           </div>
+          <button
+            aria-label={"Block " + c.name}
+            title="Block direct contact"
+            onClick={() => {
+              if (
+                confirm(
+                  "Block " +
+                    c.name +
+                    " and remove this contact? Shared groups remain visible.",
+                )
+              )
+                void run({ op: "review", action: "block", peer: c.id });
+            }}
+          >
+            Block
+          </button>
           {c.status === "accepted" ? (
             <button
               title="Message"

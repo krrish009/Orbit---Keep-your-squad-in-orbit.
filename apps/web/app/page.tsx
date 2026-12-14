@@ -1,4 +1,5 @@
 "use client";
+import { Safety } from "./protection";
 import { Worlds } from "./worlds";
 import { useEffect, useState } from "react";
 import {
@@ -81,6 +82,7 @@ const sections = [
   },
 ];
 function Dashboard() {
+  const [safe, protect] = useState(false);
   const [selected, select] = useState("Home");
   const [open, setOpen] = useState(true);
   const [settings, show] = useState(false);
@@ -159,6 +161,7 @@ function Dashboard() {
         data-comms={selected === "Comms" && !!session}
         data-mode={mode}
         data-lite={lite}
+        data-safe={!!session && safe}
       >
         <Assistant token={session?.token ?? ""} rooms={live.inbox?.rooms ?? []}>
           <ArenaProvider
@@ -185,6 +188,9 @@ function Dashboard() {
                       <MessageCircle />
                       {unread}
                     </button>
+                  )}
+                  {user && (
+                    <Safety key={user.id} live={live} changed={protect} />
                   )}
                   <Status online={health.data === true}>
                     {health.data
