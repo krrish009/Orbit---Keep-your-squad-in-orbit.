@@ -1,6 +1,6 @@
 # Orbit · Keep your squad in orbit
 
-Phase 6 adds persistent Worlds, daily rewards, time capsules and eleven more Arena games.
+Orbit combines Comms, calls, 15 Arena games, shared Worlds, a collaborative Workbench and optional Copilot tools. See Collaboration and safety below for the latest features.
 
 ## Run locally
 
@@ -90,7 +90,7 @@ Before public deployment, configure TLS and proxy-aware rate limits, verify real
 ## Workspace
 
 - `apps/web` contains Next.js App Router, Tailwind, Motion, Zustand and TanStack Query.
-- `apps/server` contains Fastify, Drizzle, PostgreSQL and Redis. The API applies sixteen ordered SQL migrations on startup with an advisory lock and checksums. Append new migrations instead of editing applied files.
+- `apps/server` contains Fastify, Drizzle, PostgreSQL and Redis. The API applies twenty ordered SQL migrations on startup with an advisory lock and checksums. Append new migrations instead of editing applied files.
 - `packages/shared-types` contains runtime Zod contracts. `packages/ui` contains shared interface components. `packages/game-engine` contains deterministic rules and player-specific views for all 15 games.
 - `e2e` exercises the real HTTP proxy, cookies and browser UI. Only run these tests against a local development database. They create test accounts.
 
@@ -132,3 +132,20 @@ Open **Worlds** and choose a conversation. Each conversation owns one persistent
 The TV and jukebox sync metadata and a server clock. Each viewer needs a permitted local copy with the same filename and size. Use **Enable playback** if the browser blocks autoplay. No media file is uploaded or streamed by Orbit.
 
 Open **Capsules** to schedule text in Comms for up to one year. The server releases due messages every three seconds while running and catches up after restarts. Current conversation members see released messages. Removing the sender from the conversation cancels pending capsules. Visits award 10 XP once per UTC day. Consecutive days build your streak. Every 50 XP advances a level. Choose an unlocked avatar glow in **Trails**.
+
+## Collaboration and safety
+
+- **Worlds → Workbench** opens the selected conversation’s versioned board. Shared notes, freehand strokes and saved code sync every two seconds. Tap a note to remove it. Local cleanup turns lines and closed shapes into straight lines and boxes. AI diagram sends sampled coordinates and note labels to Claude after confirmation. Review the result before applying. Board code is plain text and never executes.
+- **My tasks & squad calls** keeps tasks private. Voice draft sends up to 25 seconds to Deepgram with permission. Review the transcript or use Extract task with Claude and select a deadline before saving. Squad call entries are shared. Links select the conversation and event. Members choose to start or join a call. No one is dialed automatically.
+- **Recap video** exports up to eight reviewed text slides, three seconds each. Use it on the board or with Copilot summaries. Keep the tab visible. Recording uses the browser’s supported video container with no microphone, music or camera. For offline MP4 conversion, install FFmpeg and run `node scripts/recap.mjs input.webm output.mp4`. Conversion never overwrites an existing file.
+- **Copilot** includes Study coach, Interview coach, Icebreaker, Game master and Mediator. A local keyword check offers private draft review. Call participants can enable translation in the CC dialog. It sends new shared caption batches to Claude. Speech playback uses a locally installed voice on the listener's device. Translation is delayed by recording, polling and provider processing. There is no dubbed LiveKit track.
+- **Comms → Polls and temporary chat** supports polls, changed votes, a random choice and a one-hour discussion. Redis retains the last 60 posts until one hour after the first. The optional anonymous label conceals the display name from peers only. Flagged posts require explicit permission for external review and stay blocked if review is unavailable. Temporary posts stay outside message history. Other members may save copies.
+- **Private text room** inside Workbench uses Web Crypto AES-256-GCM with a fresh 96-bit nonce per message. The room and sender IDs are authenticated. Generate and copy a key before unlocking. Exchange it with trusted members using an independent secure channel. No key recovery is available. Closing the panel clears its key from application state. Refreshing the page requires re-entry. The server retains ciphertext and metadata. The last 50 entries are displayed. Use Delete encrypted message to remove your entry. Ordinary chat, tasks, calls, attachments, board content and recaps have separate privacy boundaries. No Signal ratchet, independent device identity verification or forward secrecy is provided. Anyone with the shared key and ciphertext can decrypt it. Rotate keys manually after membership changes.
+- **Shield button** opens account protection. Safe mode is voluntary. It limits Arena play by distinct active UTC minutes, filters flagged outgoing text, blocks Teen Patti and external AI requests for that user, and blurs visual attachments and incoming call video until revealed. Blurring is a display control. It does not analyze pixels or prevent capture. The feature cannot verify age or replace supervision. Use Comms → Squad to block direct contacts. Group membership remains unchanged.
+- **Message actions → Report** submits a regular message for review. Set `MODERATOR_IDS` in the root .env to a comma-separated list of trusted user UUIDs and restart the API. Only those accounts can read or resolve the queue in Safety. Decisions record the moderator, action and report ID. Keep development OTP mode off anywhere accessible publicly.
+
+## Verification and release
+
+Run `pnpm lint && pnpm typecheck && pnpm test && pnpm build`. Use a separate development database for browser and load tests. With the local stack running and k6 on PATH, `node load/local.mjs` creates two development accounts and a conversation. Two authenticated Socket.IO sessions each send 20 messages. The test measures send to peer history retrieval and checks the 300 ms p95 threshold. This is a local smoke test. Measure availability, call latency, TURN reachability and capacity separately in the target infrastructure.
+
+Use `node scripts/package-pwa.mjs http://localhost:3000` to verify and copy the web manifest and PNG icons into dist/orbit-pwa. Serve a production build over HTTPS for installation. The production service worker has an offline navigation fallback. Authenticated APIs still require connectivity. For Android, install the Bubblewrap CLI and Android toolchain, then use `node scripts/package-pwa.mjs https://your-deployed-host --android` with your real origin. Review application identifiers and signing options. Keep signing keys outside Git and configure Digital Asset Links on your domain. Publishing and iOS distribution require separate release steps.

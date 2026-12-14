@@ -129,6 +129,56 @@ test("isolate conversations and attachments, deduplicate retries and reject unau
     const page = await b.act("history", { room });
     expect(page.value).toHaveLength(1);
     const target = { room, message: page.value[0].id };
+    const report = { action: "report", ...target, reason: "test review" };
+    expect((await outsider.act("review", report)).ok).toBe(false);
+    expect((await b.act("review", report)).value.cases).toEqual([]);
+    expect(
+      (
+        await b.act("review", {
+          action: "resolve",
+          id: randomUUID(),
+          decision: "remove",
+        })
+      ).ok,
+    ).toBe(false);
+    const action = { room, action: "read" };
+    expect((await outsider.act("work", action)).ok).toBe(false);
+    expect((await outsider.act("vault", { room })).ok).toBe(false);
+    const save = {
+      room,
+      action: "save",
+      revision: 0,
+      sheet: { code: "const a = 1" },
+    };
+    expect((await a.act("work", save)).value.revision).toBe(1);
+    expect((await b.act("work", save)).ok).toBe(false);
+    expect((await b.act("work", action)).value.sheet.code).toBe(
+      save.sheet.code,
+    );
+    const task = await a.act("work", {
+      room,
+      action: "task",
+      title: "Private task",
+      due: null,
+    });
+    expect(task.value.todos).toHaveLength(1);
+    expect((await b.act("work", action)).value.todos).toHaveLength(0);
+    const event = (
+      await a.act("work", {
+        room,
+        action: "schedule",
+        title: "Demo",
+        at: Date.now() + 600000,
+      })
+    ).value.events[0];
+    expect(
+      (await b.act("work", { room, action: "cancel", id: event.id })).value
+        .events,
+    ).toHaveLength(1);
+    expect(
+      (await a.act("work", { room, action: "cancel", id: event.id })).value
+        .events,
+    ).toHaveLength(0);
     expect((await b.act("edit", { ...target, body: "Changed" })).ok).toBe(
       false,
     );
@@ -143,6 +193,33 @@ test("isolate conversations and attachments, deduplicate retries and reject unau
     expect((await (await download(b.token)).body()).toString()).toBe("test");
     expect((await a.act("delete", target)).ok).toBe(true);
     expect((await download(b.token)).status()).toBe(404);
+    const voteRoom = await a.act("social", {
+      action: "poll",
+      room,
+      question: "Visit?",
+      options: ["Yes", "No"],
+    });
+    expect(voteRoom.ok, voteRoom.error).toBe(true);
+    const pollId = voteRoom.value.polls[0].id;
+    expect(voteRoom.value.polls[0].question).toBe("Visit?");
+    const vote = { action: "vote", room, poll: pollId, choice: 1 };
+    expect((await outsider.act("social", vote)).ok).toBe(false);
+    expect((await b.act("social", vote)).value.polls[0].counts).toEqual([0, 1]);
+    expect(
+      (await b.act("social", { ...vote, choice: 0 })).value.polls[0].counts,
+    ).toEqual([1, 0]);
+    const flash = await b.act("social", {
+      action: "post",
+      room,
+      text: "Temporary question",
+      anonymous: true,
+      consent: false,
+    });
+    expect(flash.ok, flash.error).toBe(true);
+    expect(flash.value.posts[0].label).toBe("Anonymous");
+    expect(
+      JSON.stringify((await a.act("history", { room })).value),
+    ).not.toContain("Temporary question");
     const privateRoom = (await a.act("game:practice")).value;
     expect((await a.act("game:practice")).value).toBe(privateRoom);
     expect((await b.act("game:list", { room: privateRoom })).ok).toBe(false);
@@ -257,6 +334,46 @@ test("isolate conversations and attachments, deduplicate retries and reject unau
     const ludo = await create("ludo", "easy");
     const roll = await a.act("game:move", { ...ludo, seq: 0, move: "roll" });
     expect(roll.value.board.die).toBeGreaterThan(0);
+    expect(
+      (await a.act("protect", { settings: { safe: true, minutes: 5 } })).value
+        .safe,
+    ).toBe(true);
+    expect(
+      (
+        await a.act("message:send", {
+          room,
+          client: randomUUID(),
+          body: "shut up!!!!",
+        })
+      ).ok,
+    ).toBe(false);
+    expect(
+      (
+        await a.act("game:create", {
+          room,
+          game: "teen",
+          level: "easy",
+          seats: 2,
+        })
+      ).ok,
+    ).toBe(false);
+    await create("four", "easy");
+    expect((await a.act("protect")).value.used).toBeGreaterThan(0);
+    expect(
+      (await b.act("review", { action: "block", peer: a.id })).value.blocked,
+    ).toHaveLength(1);
+    expect(
+      (
+        await a.act("message:send", {
+          room,
+          client: randomUUID(),
+          body: "hello",
+        })
+      ).ok,
+    ).toBe(false);
+    expect(
+      (await b.act("review", { action: "unblock", peer: a.id })).value.blocked,
+    ).toHaveLength(0);
   } finally {
     for (const socket of sockets) socket.disconnect();
   }

@@ -172,6 +172,33 @@ test("two separate accounts exchange messages, reactions, files and group invita
     expect(await b.evaluate(() => document.documentElement.scrollWidth)).toBe(
       375,
     );
+    for (const page of [a, b])
+      await page
+        .getByRole("button", { name: "Workbench", exact: true })
+        .click();
+    await a.getByText("My tasks & squad calls", { exact: true }).click();
+    await a.getByLabel("Plan title").fill("Prepare slides");
+    await a.getByRole("button", { name: "Save task", exact: true }).click();
+    await expect(a.getByText("Prepare slides", { exact: true })).toBeVisible();
+    await a.getByLabel("Sticky note").fill("Design review");
+    await a.getByRole("button", { name: "Add note" }).click();
+    await expect(b.locator(".sticky")).toHaveText("Design review");
+    await a.getByText("Recap video", { exact: true }).click();
+    await a.getByLabel("Recap highlights").fill("First highlight");
+    a.once("dialog", (d) => void d.accept());
+    await a.getByRole("button", { name: "Export recap" }).click();
+    await expect(a.getByText("Download video", { exact: true })).toBeVisible();
+    const key = "17".repeat(32);
+    for (const page of [a, b]) {
+      await page.getByText("Private text room", { exact: true }).click();
+      await page.getByLabel("Room key").fill(key);
+      await page.getByRole("button", { name: "Unlock room" }).click();
+    }
+    await a.getByLabel("Private message").fill("Private hello");
+    await a.getByRole("button", { name: "Send encrypted" }).click();
+    await expect(b.getByText("Private hello", { exact: true })).toBeVisible();
+    await b.getByRole("button", { name: "Lock", exact: true }).click();
+    await expect(b.getByText("Private hello", { exact: true })).toHaveCount(0);
   } finally {
     await a.close();
     await b.close();
