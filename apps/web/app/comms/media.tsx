@@ -29,6 +29,7 @@ export async function upload(
   return Media.parse(await response.json());
 }
 export function Attachment({ file, token }: { file: FileData; token: string }) {
+  const [revealed, reveal] = useState(false);
   const [url, setUrl] = useState(""),
     [error, fail] = useState(false);
   const [load, start] = useState(file.mime.startsWith("image/"));
@@ -66,7 +67,12 @@ export function Attachment({ file, token }: { file: FileData; token: string }) {
       </button>
     );
   return (
-    <div className="attachment">
+    <div className="attachment" data-revealed={revealed}>
+      {/^(image|video)\//.test(file.mime) && (
+        <button className="show-media" onClick={() => reveal(!revealed)}>
+          {revealed ? "Hide again" : "Reveal attachment"}
+        </button>
+      )}
       {file.mime.startsWith("image/") ? (
         <img src={url} alt={file.name} />
       ) : file.mime.startsWith("video/") ? (

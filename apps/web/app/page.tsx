@@ -82,6 +82,12 @@ const sections = [
   },
 ];
 function Dashboard() {
+  useEffect(() => {
+    const hide = () =>
+      document.documentElement.toggleAttribute("data-private", document.hidden);
+    document.addEventListener("visibilitychange", hide);
+    return () => document.removeEventListener("visibilitychange", hide);
+  }, []);
   const [safe, protect] = useState(false);
   const [selected, select] = useState("Home");
   const [open, setOpen] = useState(true);

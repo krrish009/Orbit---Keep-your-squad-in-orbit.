@@ -42,6 +42,8 @@ export function Tile({
   const source = screen ? Track.Source.ScreenShare : Track.Source.Camera;
   const pub = p.getTrackPublication(source);
   const track = pub && !pub.isMuted && (screen || !low) ? pub.track : undefined;
+  const [revealed, reveal] = useState(false);
+  useEffect(() => reveal(false), [track]);
   const name = p.isLocal ? "You" : p.name || "Squad member";
   useEffect(() => {
     const el = video.current;
@@ -73,6 +75,7 @@ export function Tile({
   return (
     <article
       className="participant"
+      data-revealed={revealed}
       data-local={p.isLocal}
       data-screen={screen}
       data-speaking={p.isSpeaking}
@@ -99,6 +102,15 @@ export function Tile({
         </div>
       )}
       {screen && track && <Ink room={room} screen={p.identity} video={video} />}
+      {track && !p.isLocal && (
+        <button className="show-media" onClick={() => reveal(!revealed)}>
+          {revealed
+            ? "Hide again"
+            : screen
+              ? "Reveal shared screen"
+              : "Reveal video"}
+        </button>
+      )}
       <div className="quality" title={p.connectionQuality}>
         <Signal size={15} />
         {p.connectionQuality}

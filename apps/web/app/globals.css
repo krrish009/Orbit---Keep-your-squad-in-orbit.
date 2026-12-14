@@ -150,3 +150,44 @@ nav button[aria-pressed="true"] {
 nav span {
   display: none;
 }
+html[data-private]
+  .shell
+  :is(.thread, .threads, .account, .bench, .call-stage, .copilot, .squad) {
+  filter: blur(28px);
+  opacity: 0;
+}
+.shell:not([data-safe="true"]) button.show-media {
+  display: none;
+}
+[data-safe="true"]
+  :is(.participant[data-local="false"], .attachment)[data-revealed="false"]
+  :is(video, img) {
+  filter: blur(30px);
+  opacity: 0.3;
+  pointer-events: none;
+}
+[data-safe="true"]
+  .participant[data-local="false"][data-revealed="false"]
+  .tile-actions
+  button[title="Picture in picture"] {
+  display: none;
+}
+[data-safe="true"] .participant .show-media {
+  position: absolute;
+  z-index: 2;
+  bottom: 54px;
+  background: var(--bg);
+}
+[data-safe="true"] .attachment .show-media {
+  display: block;
+  position: relative;
+  z-index: 2;
+}
+@media (max-width: 450px) {
+  .shell header .tools {
+    gap: 9px;
+  }
+  .shell header .tools button svg {
+    width: 19px;
+  }
+}
