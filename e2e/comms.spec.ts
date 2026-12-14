@@ -6,6 +6,8 @@ test("two separate accounts exchange messages, reactions, files and group invita
   test.setTimeout(100000);
   const a = await browser.newPage({ viewport: { width: 1380, height: 840 } });
   const b = await browser.newPage({ viewport: { width: 375, height: 812 } });
+  a.setDefaultTimeout(16000);
+  b.setDefaultTimeout(16000);
   try {
     const code = await member(a, "Asha");
     await member(b, "Dev");
@@ -15,6 +17,49 @@ test("two separate accounts exchange messages, reactions, files and group invita
     await a.getByLabel("Message Dev").click();
     await b.getByLabel("Close panel").click();
     await b.locator(".room").click();
+    const arena = async (p: typeof a) =>
+      p.getByRole("navigation").getByRole("button", { name: "Arena" }).click();
+    await arena(a);
+    await a.getByText("Invite to play", { exact: true }).click();
+    await b.locator(".arena-invite").first().click();
+    await b.getByText("Join game", { exact: true }).click();
+    for (const [page, cell] of [
+      [a, 1],
+      [b, 4],
+      [a, 2],
+      [b, 5],
+      [a, 3],
+    ] as const) {
+      await page.getByLabel("Cell " + cell, { exact: true }).click();
+    }
+    await expect(a.getByText("You won", { exact: true })).toBeVisible();
+    await expect(b.getByText("Asha won", { exact: true })).toBeVisible();
+    expect(await b.evaluate(() => document.documentElement.scrollWidth)).toBe(
+      375,
+    );
+    await a.getByText("All matches", { exact: true }).click();
+    await a.getByLabel("Opponent").selectOption("easy");
+    await a.getByText("Ludo", { exact: true }).first().click();
+    await a.getByText("Play bot", { exact: true }).click();
+    await a.getByRole("button", { name: /Roll die/ }).click();
+    await expect(a.getByRole("button", { name: /Roll die ·/ })).toBeVisible();
+    await a.getByText("All matches", { exact: true }).click();
+    await a.getByText("Chess", { exact: true }).first().click();
+    await a.getByLabel("Opponent").selectOption("easy");
+    await a.getByText("Play bot", { exact: true }).click();
+    await a.getByLabel("e2", { exact: true }).click();
+    await a.getByLabel("e4", { exact: true }).click();
+    await expect(a.getByLabel("e4", { exact: true })).toContainText("♟");
+    await a.getByText("All matches", { exact: true }).click();
+    await a.getByText("Prism Relay", { exact: true }).first().click();
+    await a.getByLabel("Opponent").selectOption("easy");
+    await a.getByText("Play bot", { exact: true }).click();
+    await expect(a.locator(".hand button")).toHaveCount(5);
+    for (const page of [a, b])
+      await page
+        .getByRole("navigation")
+        .getByRole("button", { name: "Comms" })
+        .click();
     const field = a.getByRole("textbox", { name: "Message", exact: true });
     await field.fill("Meet at six?");
     await expect(b.getByText("Asha typing…")).toBeVisible();
@@ -22,18 +67,22 @@ test("two separate accounts exchange messages, reactions, files and group invita
     await expect(
       b.getByRole("log").getByText("Meet at six?", { exact: true }),
     ).toBeVisible();
-    await expect(a.getByLabel("Read", { exact: true })).toBeVisible();
-    await b.getByLabel("Message actions").click();
+    await expect(a.getByLabel("Read", { exact: true }).last()).toBeVisible();
+    await b.getByLabel("Message actions").last().click();
     await b.getByText("🔥", { exact: true }).click();
     await expect(a.getByText("🔥 1")).toBeVisible();
-    await b.getByLabel("Message actions").click();
+    await b.getByLabel("Message actions").last().click();
     await b.getByLabel("Reply", { exact: true }).click();
     await b
       .getByRole("textbox", { name: "Message", exact: true })
       .fill("See you there");
     await b.getByLabel("Send message").click();
     await expect(a.locator("blockquote")).toHaveText("Meet at six?");
-    await a.getByLabel("Message actions").first().click();
+    await a
+      .locator(".own")
+      .filter({ hasText: /Meet at/ })
+      .getByLabel("Message actions")
+      .click();
     await a.getByLabel("Edit message").click();
     await field.fill("Meet at seven?");
     await a.getByLabel("Save edit").click();
@@ -49,9 +98,15 @@ test("two separate accounts exchange messages, reactions, files and group invita
       375,
     );
     a.once("dialog", (dialog) => dialog.accept());
-    await a.getByLabel("Message actions").first().click();
+    await a
+      .locator(".own")
+      .filter({ hasText: /Meet at/ })
+      .getByLabel("Message actions")
+      .click();
     await a.getByLabel("Delete message").click();
-    await expect(b.locator(".body").first()).toHaveText("Message removed");
+    await expect(
+      b.locator(".body").filter({ hasText: "Message removed" }),
+    ).toBeVisible();
     await a.getByLabel("Open Squad").click();
     await a.getByLabel("Group name").fill("Orbit crew");
     await a.getByRole("checkbox", { name: "Dev" }).check();

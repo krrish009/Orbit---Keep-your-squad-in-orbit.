@@ -111,6 +111,45 @@ test("isolate conversations and attachments, deduplicate retries and reject unau
     expect((await (await download(b.token)).body()).toString()).toBe("test");
     expect((await a.act("delete", target)).ok).toBe(true);
     expect((await download(b.token)).status()).toBe(404);
+    const create = async (game: string, level = "human", channel = room) => {
+      const r = await a.act("game:create", {
+        game,
+        level,
+        room: channel,
+        seats: 2,
+      });
+      expect(r.ok, r.error).toBe(true);
+      return { room: channel, id: r.value };
+    };
+    const grid = await create("grid");
+    expect((await outsider.act("game:join", grid)).ok).toBe(false);
+    expect((await outsider.act("game:state", grid)).ok).toBe(false);
+    const joined = await b.act("game:join", grid);
+    expect(joined.value.status).toBe("playing");
+    const move = (player: typeof a, seq: number, m: string) =>
+      player.act("game:move", { ...grid, seq, move: m });
+    expect((await move(b, 1, "4")).ok).toBe(false);
+    const pair = await Promise.all([move(a, 1, "0"), move(a, 1, "0")]);
+    expect(pair.filter((r) => r.ok)).toHaveLength(1);
+    await move(b, 2, "4");
+    await move(a, 3, "1");
+    await move(b, 4, "5");
+    const end = await move(a, 5, "2");
+    expect(end.value.winner).toBe(a.id);
+    await move(a, 5, "2");
+    expect((await a.act("game:list", { room })).value.leaders[0].wins).toBe(1);
+    const cards = await create("prism", "easy");
+    const observer = await b.act("game:state", cards);
+    expect(observer.value.board.hand).toEqual([]);
+    expect(observer.value.board.legal).toEqual([]);
+    expect(JSON.stringify(observer.value)).not.toContain("deck");
+    const chess = await create("chess", "hard");
+    const reply = await a.act("game:move", { ...chess, seq: 0, move: "e2e4" });
+    expect(reply.value.seq).toBe(2);
+    expect(reply.value.board.turn).toBe(0);
+    const ludo = await create("ludo", "easy");
+    const roll = await a.act("game:move", { ...ludo, seq: 0, move: "roll" });
+    expect(roll.value.board.die).toBeGreaterThan(0);
   } finally {
     for (const socket of sockets) socket.disconnect();
   }

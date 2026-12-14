@@ -11,11 +11,9 @@ test(
     const a = await browser.newPage(),
       b = await browser.newPage({ viewport: { width: 390, height: 844 } });
     for (const page of [a, b]) {
-      await page
-        .context()
-        .grantPermissions(["camera", "microphone"], {
-          origin: "http://localhost:3000",
-        });
+      await page.context().grantPermissions(["camera", "microphone"], {
+        origin: "http://localhost:3000",
+      });
       page.on("console", (entry) => {
         const msg = entry.text();
         if (
@@ -61,6 +59,17 @@ test(
           )
           .toBeGreaterThan(0);
       }
+      await click(a, "In-call games");
+      await expect(a.locator(".arena.compact")).toBeVisible();
+      await a.getByText("Invite to play", { exact: true }).click();
+      await click(b, "In-call games");
+      await b.locator(".match-row").first().click();
+      await b.getByText("Join game", { exact: true }).click();
+      await a.getByLabel("Cell 5", { exact: true }).click();
+      await expect(b.getByLabel("Cell 5", { exact: true })).toHaveText("X");
+      await expect(a.locator("audio[data-speaker]")).toHaveCount(1);
+      await click(a, "In-call games");
+      await click(b, "In-call games");
       await click(a, "Mute");
       await expect(a.getByLabel("Unmute", { exact: true })).toBeVisible();
       await click(a, "Unmute");

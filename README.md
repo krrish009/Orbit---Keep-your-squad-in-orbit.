@@ -1,6 +1,6 @@
 # Orbit · Keep your squad in orbit
 
-Phase 2 adds LiveKit voice and video calls to Squad conversations. Arena, Copilot and Worlds remain roadmap previews.
+Phase 3 brings multiplayer games to conversations and LiveKit calls. Copilot and Worlds remain roadmap previews.
 
 ## Run locally
 
@@ -37,6 +37,21 @@ The Socket.IO endpoint uses WebSocket upgrades at `/api/live` without a trailing
 
 The Compose media server is for same-computer testing. Its development keys and loopback addresses must stay local. For remote users, configure a reachable LiveKit deployment with WSS, ICE connectivity and TURN as needed, and serve Orbit over HTTPS. Use a dedicated LiveKit project. Grant tokens are valid for 60 seconds and scoped to one room. The server requests media removal on departure. Previously issued tokens on self-hosted LiveKit can remain valid until expiry. Do not rely on this configuration for sensitive production calls. Calls are not recorded.
 
+## Play in Arena
+
+Sign in and create or select a conversation in Comms. Open **Arena**, select that conversation, then pick a game and an opponent. Choose **Invite to play** for Squad members or **Play bot** for practice. Invitations and results are visible to the conversation, including bot matches. A member can open a card in Comms to join, resume or watch. During a call, the Arena button places the game next to a participant filmstrip.
+
+| Game        | Seats | How to play                                                                                                                                                                                                                              |
+| ----------- | ----- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Tic-Tac-Toe | 2     | X goes first. Complete a line of three. The hard bot uses minimax.                                                                                                                                                                       |
+| Ludo        | 2–4   | Roll six to launch. Each six or capture gives an extra turn. Stars and starting squares are safe. The last step needs an exact roll. Lite mode uses a flat die.                                                                          |
+| Chess       | 2     | White goes first. Select a piece to show legal squares. Each side has five minutes without increment. The bar shows material balance. Hard mode runs Stockfish.js 17.1 Lite at depth seven, with a legal capture-first fallback if busy. |
+| Prism Relay | 2–4   | Match colour or number. A number match keeps the turn. Draw one and pass if stuck. Empty your hand first. Spectators see hand sizes only.                                                                                                |
+
+Bot practice uses two seats. Human wins add 25 XP and one win to the conversation leaderboard. Bot victories by human players add 5 XP. Rematch opens another invitation. Resigning a two-seat game awards the other player the win. In larger groups it closes the match.
+
+Orbit uses the existing authenticated Socket.IO gateway with its own rules engine. PostgreSQL serializes seat changes and moves, records the seed and ordered events, and stores a snapshot in the same transaction as results. Redis caches versioned snapshots for 30 minutes. Reopen the match after reconnecting. The server checks elapsed chess time on state reads and moves, so a timeout in an unattended game appears on the next fetch. The browser renders the server's die value with a Three.js bounce animation. There are no monetary rewards.
+
 ## Configuration and boundaries
 
 Local defaults work without an env file. Copy `.env.example` to `.env` at the repository root for overrides. Keep local credentials, test codes and the development databases isolated from public deployments.
@@ -64,8 +79,8 @@ Before public deployment, configure TLS and proxy-aware rate limits, verify real
 ## Workspace
 
 - `apps/web` contains Next.js App Router, Tailwind, Motion, Zustand and TanStack Query.
-- `apps/server` contains Fastify, Drizzle, PostgreSQL and Redis. The API applies eleven ordered SQL migrations on startup with an advisory lock and checksums. Append new migrations instead of editing applied files.
-- `packages/shared-types` contains runtime Zod contracts. `packages/ui` contains shared interface components. `packages/game-engine` defines the plugin contract for Phase 3.
+- `apps/server` contains Fastify, Drizzle, PostgreSQL and Redis. The API applies twelve ordered SQL migrations on startup with an advisory lock and checksums. Append new migrations instead of editing applied files.
+- `packages/shared-types` contains runtime Zod contracts. `packages/ui` contains shared interface components. `packages/game-engine` contains deterministic rules and player-specific views for all four games.
 - `e2e` exercises the real HTTP proxy, cookies and browser UI. Only run these tests against a local development database. They create test accounts.
 
 ## Verify
@@ -80,8 +95,8 @@ pnpm exec playwright install chromium
 pnpm e2e
 ```
 
-Vitest checks the migrations, auth boundaries and Comms commands. Playwright covers account access, mobile layout, two-user chat, group controls, attachment permissions, voice recording with a simulated browser microphone, offline replay and unauthorized actions. GitHub Actions starts Postgres, Redis, MinIO and LiveKit. The call test uses separate Chromium sessions with simulated devices to check media delivery, controls and hang-up. Run pnpm e2e with all Compose services running.
+Vitest checks the migrations, auth boundaries, Comms commands, game rules, seeded replays and the Stockfish worker. Playwright covers account access, mobile layout, two-user chat, group controls, attachment permissions, voice recording with a simulated browser microphone, offline replay and unauthorized actions. GitHub Actions starts Postgres, Redis, MinIO and LiveKit. The call test uses separate Chromium sessions with simulated devices to check media delivery, controls and hang-up. Run pnpm e2e with all Compose services running.
 
 ## Next milestone
 
-Phase 3 adds Arena, starting with the server-authoritative game engine and Tic-Tac-Toe.
+Phase 4 covers Copilot. AI features are not enabled yet.
