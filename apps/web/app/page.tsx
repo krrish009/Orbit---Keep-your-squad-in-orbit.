@@ -36,6 +36,7 @@ import { useCalls } from "./calls/useCalls";
 import "./dashboard.css";
 import "./mobile.css";
 import "./calls/calls.css";
+import "./arena/arena.css";
 
 const sections = [
   {
