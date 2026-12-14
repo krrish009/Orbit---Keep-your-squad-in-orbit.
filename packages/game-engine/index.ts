@@ -10,3 +10,11 @@ export interface GameDefinition<State, Move, View> {
     difficulty: number,
   ): Move | null;
 }
+import { grid } from "./grid";
+import { ludo } from "./ludo";
+import { chess } from "./chess";
+import { prism } from "./prism";
+export const games = { grid, ludo, chess, prism };
+export { offset, safe } from "./ludo";
+export { chessPosition } from "./chess";
+export type { Position } from "./core";
