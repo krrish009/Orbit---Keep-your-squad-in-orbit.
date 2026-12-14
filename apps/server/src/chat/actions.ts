@@ -9,7 +9,7 @@ export async function change(
   const { sql, user, notify } = ctx;
   await sql.begin(async (tx) => {
     const [m] =
-      await tx`select sender_id from messages where conversation_id=${a.room} and id=${a.message} and deleted_at is null for update`;
+      await tx`select sender_id,type from messages where conversation_id=${a.room} and id=${a.message} and deleted_at is null for update`;
     if (!m) throw new Rejected("Message unavailable.");
     if (a.op === "react") {
       const rows =
@@ -17,6 +17,8 @@ export async function change(
       if (!rows.length)
         await tx`insert into message_reactions values(${a.message},${user},${a.emoji})`;
     } else {
+      if (m.type === "game")
+        throw new Rejected("Game events cannot be edited.");
       if (m.sender_id !== user)
         throw new Rejected("Only the sender can change a message.");
       if (a.op === "edit")
