@@ -3,6 +3,7 @@
   "private": true,
   "packageManager": "pnpm@11.25.0",
   "scripts": {
+    "vision": "pnpm --filter @orbit/web vision",
     "dev": "turbo dev",
     "build": "turbo build",
     "lint": "eslint apps packages --max-warnings 0",

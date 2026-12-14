@@ -1,5 +1,6 @@
 import { useContext } from "react";
 import { CallContext } from "./index";
+import { CameraTools } from "./camera";
 import { Effects } from "./effects";
 import { StudioTools, useStudio } from "./studio";
 import { Subtitles } from "../ai/captions";
@@ -94,6 +95,7 @@ export default function Stage({
         </button>
         {room && (
           <StudioTools room={room} pass={pass} studio={studio}>
+            <CameraTools room={room} />
             <Effects room={room} />
           </StudioTools>
         )}

@@ -9,3 +9,4 @@ test-results/
 playwright-report/
 *.log
 next-env.d.ts
+apps/web/public/vision/
