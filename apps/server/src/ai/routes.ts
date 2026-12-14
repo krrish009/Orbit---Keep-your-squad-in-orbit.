@@ -1,3 +1,4 @@
+import { speech } from "./speech";
 import type { FastifyInstance, FastifyRequest } from "fastify";
 import type { Redis } from "ioredis";
 import type { Database } from "../database";
@@ -26,6 +27,7 @@ export function copilot(
         .code(503)
         .send({ error: "Copilot unavailable. Try again later." });
     });
+    speech(api, client);
     api.get("/api/ai", async (req) => usage(await client(req)));
     api.post("/api/ai", { bodyLimit: 32768 }, async (req) => {
       const data = Prompt.safeParse(req.body);

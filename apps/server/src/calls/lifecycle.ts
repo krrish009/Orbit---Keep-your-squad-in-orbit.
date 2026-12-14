@@ -19,7 +19,7 @@ export async function leave(
     if (!call) return null;
     const changed = decline
       ? await tx`update call_participants set declined_at=now() where call_id=${id} and user_id=${user} and joined_at is null returning user_id`
-      : await tx`update call_participants set left_at=now() where call_id=${id} and user_id=${user} and joined_at is not null and left_at is null returning user_id`;
+      : await tx`update call_participants set left_at=now(),consented_at=null where call_id=${id} and user_id=${user} and joined_at is not null and left_at is null returning user_id`;
     if (!changed.length) return null;
     const participants =
       await tx`select user_id,joined_at,left_at,declined_at from call_participants where call_id=${id}`;
@@ -34,7 +34,7 @@ export async function leave(
           ? "declined"
           : "cancelled";
       await tx`update calls set ended_at=now(),outcome=${outcome} where id=${id}`;
-      await tx`update call_participants set left_at=now() where call_id=${id} and joined_at is not null and left_at is null`;
+      await tx`update call_participants set left_at=now(),consented_at=null where call_id=${id} and joined_at is not null and left_at is null`;
     }
     return {
       ended,
@@ -60,7 +60,7 @@ export async function sweep(sql: Pool) {
   const missed =
     await sql`update calls set outcome='missed',ended_at=now() where ended_at is null and answered_at is null and started_at<now()-interval '45 seconds' returning id`;
   for (const row of missed) {
-    await sql`update call_participants set left_at=now() where call_id=${row.id} and joined_at is not null and left_at is null`;
+    await sql`update call_participants set left_at=now(),consented_at=null where call_id=${row.id} and joined_at is not null and left_at is null`;
     release(row.id);
   }
   const stale =

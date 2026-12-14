@@ -1,4 +1,5 @@
 import { settings } from "./config";
+import { postNotes } from "./ai/speech";
 import { copilot } from "./ai/routes";
 import { sweep } from "./calls/lifecycle";
 import { gateway } from "./chat/gateway";
@@ -112,10 +113,25 @@ app.get(
       req.headers.authorization?.replace(/^Bearer /, "") ?? "",
     )) ?? reject(res),
 );
-gateway(app, db, redis, config.origin, store.current, handle, presence);
+const notifyNotes = gateway(
+  app,
+  db,
+  redis,
+  config.origin,
+  store.current,
+  handle,
+  presence,
+);
 media(app, db, redis, config, store.current);
 copilot(app, db, redis, store.current);
 pushRoutes(app, db, store.current);
+const notesTimer = setInterval(
+  () =>
+    void postNotes(db, redis, notifyNotes).catch(() =>
+      app.log.warn("Call notes pending"),
+    ),
+  15000,
+);
 const callsTimer = setInterval(
   () =>
     void sweep(db.$client).catch(() => app.log.error("Call cleanup failed")),
@@ -123,6 +139,7 @@ const callsTimer = setInterval(
 );
 app.addHook("onClose", async () => {
   clearInterval(callsTimer);
+  clearInterval(notesTimer);
   redis.disconnect();
   await db.$client.end();
 });

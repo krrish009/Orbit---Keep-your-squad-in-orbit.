@@ -108,4 +108,11 @@ export function gateway(
     io.engine.close();
     sub.disconnect();
   });
+  return (ids: string[], room: string, user: string) => {
+    if (ids.length)
+      io.to(ids).emit(
+        "change",
+        Notify.parse({ event: "message:new", room, user }),
+      );
+  };
 }
