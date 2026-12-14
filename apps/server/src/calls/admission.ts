@@ -29,11 +29,13 @@ export async function invite(ctx: Context, room: string, mode: CallMode) {
 export async function join(ctx: Context, id: string) {
   const { sql, user, notify } = ctx;
   const [call] =
-    await sql`select c.conversation_id,c.mode from calls c join call_participants p on p.call_id=c.id where c.id=${id} and c.ended_at is null and p.user_id=${user}`;
+    await sql`select c.conversation_id,c.mode,c.starter,p.speaker from calls c join call_participants p on p.call_id=c.id where c.id=${id} and c.ended_at is null and p.user_id=${user}`;
   if (!call) throw new Rejected("Call unavailable.");
   const room = String(call.conversation_id);
   const members = await writable(ctx, room);
-  const pass = await ticket(id, user, (await profile(ctx)).name);
+  const speaker =
+    call.mode !== "stage" || call.starter === user || call.speaker;
+  const pass = await ticket(id, user, (await profile(ctx)).name, speaker);
   await sql.begin(async (tx) => {
     const [active] =
       await tx`select id from calls where id=${id} and ended_at is null and (answered_at is not null or started_at>now()-interval '45 seconds') for update`;
@@ -44,5 +46,5 @@ export async function join(ctx: Context, id: string) {
     await tx`update calls set answered_at=coalesce(answered_at,now()) where id=${id} and starter<>${user}`;
   });
   notify(members, "call:join", room);
-  return Pass.parse({ id, room, mode: call.mode, ...pass });
+  return Pass.parse({ id, room, mode: call.mode, speaker, ...pass });
 }

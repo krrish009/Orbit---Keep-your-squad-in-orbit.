@@ -20,13 +20,18 @@ export function credentials(env: NodeJS.ProcessEnv = process.env) {
 export function roomName(id: string) {
   return "orbit-" + id;
 }
-export async function ticket(id: string, identity: string, name: string) {
+export async function ticket(
+  id: string,
+  identity: string,
+  name: string,
+  publish = true,
+) {
   const { key, secret, url } = credentials();
   const token = new AccessToken(key, secret, { identity, name, ttl: 60 });
   token.addGrant({
     room: roomName(id),
     roomJoin: true,
-    canPublish: true,
+    canPublish: publish,
     canSubscribe: true,
     canPublishData: true,
   });
@@ -42,4 +47,20 @@ export async function closeMedia(id: string, participant?: string) {
   );
   if (participant) await service.removeParticipant(roomName(id), participant);
   else await service.deleteRoom(roomName(id));
+}
+export async function setSpeaker(call: string, user: string, publish: boolean) {
+  const { key, secret, url } = credentials();
+  const service = new RoomServiceClient(
+    url.replace(/^ws/, "http"),
+    key,
+    secret,
+    { requestTimeout: 4 },
+  );
+  await service.updateParticipant(roomName(call), user, {
+    permission: {
+      canSubscribe: true,
+      canPublish: publish,
+      canPublishData: true,
+    },
+  });
 }

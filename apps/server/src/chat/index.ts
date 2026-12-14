@@ -1,3 +1,4 @@
+import { studio } from "../calls/studio";
 import { arena } from "../arena";
 import { history as callHistory } from "../calls/history";
 import { invite, join } from "../calls/admission";
@@ -15,6 +16,8 @@ import { change } from "./actions";
 import { push } from "./push";
 export async function handle(ctx: Context, a: Action) {
   switch (a.op) {
+    case "call:studio":
+      return studio(ctx, a);
     case "game:state":
     case "game:list":
     case "game:create":

@@ -1,6 +1,6 @@
 import { z } from "zod";
 const id = z.uuid();
-export const Mode = z.enum(["voice", "video"]);
+export const Mode = z.enum(["voice", "video", "stage"]);
 export const CallInfo = z.object({
   id,
   room: id,
@@ -17,6 +17,7 @@ export const CallInfo = z.object({
 });
 export const CallList = CallInfo.array();
 export const Pass = z.object({
+  speaker: z.boolean().default(true),
   id,
   room: id,
   url: z.url(),
@@ -42,3 +43,50 @@ export type Call = z.infer<typeof CallInfo>;
 export type Admission = z.infer<typeof Pass>;
 export type Signal = z.infer<typeof Gesture>;
 export type CallMode = z.infer<typeof Mode>;
+export const Mood = z.enum([
+  "Default",
+  "Chill",
+  "Party",
+  "Study",
+  "Late Night",
+]);
+const scope = { op: z.literal("call:studio"), call: id };
+export const StudioAction = z.discriminatedUnion("action", [
+  z.object({ ...scope, action: z.literal("read") }),
+  z.object({ ...scope, action: z.literal("mood"), mood: Mood }),
+  z.object({
+    ...scope,
+    action: z.literal("role"),
+    user: id,
+    speaker: z.boolean(),
+  }),
+  z.object({
+    ...scope,
+    action: z.literal("poll"),
+    question: z.string().trim().min(1).max(150),
+    options: z.array(z.string().trim().min(1).max(50)).min(2).max(5),
+  }),
+  z.object({ ...scope, action: z.literal("close"), poll: id }),
+  z.object({
+    ...scope,
+    action: z.literal("vote"),
+    poll: id,
+    choice: z.number().int().min(0).max(4),
+  }),
+]);
+export const Studio = z.object({
+  host: id.nullable(),
+  mood: Mood,
+  speakers: z.array(id),
+  poll: z
+    .object({
+      id,
+      question: z.string(),
+      options: z.array(z.string()),
+      votes: z.array(z.number()),
+      choice: z.number().nullable(),
+      closed: z.boolean(),
+    })
+    .nullable(),
+});
+export type StudioInput = z.infer<typeof StudioAction>;

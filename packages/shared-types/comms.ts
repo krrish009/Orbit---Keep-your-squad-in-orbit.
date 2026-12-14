@@ -1,5 +1,5 @@
 import { arenaCommands } from "./arena";
-import { callCommands } from "./calls";
+import { callCommands, StudioAction } from "./calls";
 import { z } from "zod";
 const id = z.uuid(),
   name = z.string().trim().min(1).max(40),
@@ -98,6 +98,7 @@ export const Send = z
   .refine((v) => v.body || v.file);
 export const Command = z.discriminatedUnion("op", [
   ...callCommands,
+  StudioAction,
   ...arenaCommands,
   z.object({ op: z.literal("inbox") }),
   z.object({ op: z.literal("profile"), name, avatar: z.enum(avatars) }),
