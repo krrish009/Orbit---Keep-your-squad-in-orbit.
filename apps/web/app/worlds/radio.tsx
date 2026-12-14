@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { VoicePass, type Crowd } from "@orbit/shared-types";
+import { Sound } from "../calls/tile";
 import type { Room } from "livekit-client";
 import type { Live } from "../comms/live";
 export function Radio({
@@ -21,7 +22,7 @@ export function Radio({
     .map((p) => p.id)
     .sort()
     .join(",");
-  const holder = useRef<HTMLDivElement>(null);
+  const [, refresh] = useState(0);
   useEffect(() => {
     if (!on) return;
     let live = true,
@@ -36,12 +37,12 @@ export function Radio({
       ]);
       if (!live) return;
       const r = (connection = new Room());
-      r.on(RoomEvent.TrackSubscribed, (t) => {
-        if (live) holder.current?.append(t.attach());
-      });
-      r.on(RoomEvent.TrackUnsubscribed, (t) =>
-        t.detach().forEach((e) => e.remove()),
-      );
+      const update = () => {
+        if (live) refresh((n) => n + 1);
+      };
+      r.on(RoomEvent.TrackSubscribed, update);
+      r.on(RoomEvent.TrackUnsubscribed, update);
+      r.on(RoomEvent.ParticipantDisconnected, update);
       r.on(RoomEvent.Disconnected, () => {
         if (live) {
           toggle(false);
@@ -62,11 +63,11 @@ export function Radio({
         toggle(false);
       }
     });
-    const el = holder.current;
+
     return () => {
       live = false;
       void connection?.disconnect();
-      el?.replaceChildren();
+
       set(undefined);
     };
   }, [on, room, request]);
@@ -103,7 +104,14 @@ export function Radio({
       >
         {on ? "Leave voice" : "Join proximity voice"}
       </button>
-      <div ref={holder} />
+      {on &&
+        session &&
+        people
+          .filter((p) => p.near && p.id !== user)
+          .map((p) => {
+            const peer = session.remoteParticipants.get(p.id);
+            return peer ? <Sound key={peer.sid} participant={peer} /> : null;
+          })}
       {note && <small>{note}</small>}
     </>
   );

@@ -1,15 +1,18 @@
 import { randomInt, randomUUID } from "node:crypto";
 import type { TransactionSql } from "postgres";
-import { games, type Position } from "@orbit/game-engine";
+import { quiz } from "./quiz";
+import { games, loadQuiz, type Quiz, type Position } from "@orbit/game-engine";
 import { titles, type Action, type MatchView } from "@orbit/shared-types";
 import { Rejected, type Context } from "../chat/gateway";
 import { writable } from "../chat/rooms";
 type Tx = TransactionSql;
 export type Session = Omit<MatchView, "board" | "reactions"> & {
   position: Position | null;
+  questions?: Quiz[];
 };
 export function summary(s: Session) {
-  const { position, ...rest } = s;
+  const { position, questions, ...rest } = s;
+  void questions;
   return {
     ...rest,
     winner: position?.winner ?? s.winner,
@@ -25,12 +28,15 @@ export async function create(
 ) {
   const ids = await writable(ctx, a.room);
   if (
-    (a.game === "grid" || a.game === "chess" || a.level !== "human") &&
+    (!["tricks", "ludo", "prism", "truth", "either"].includes(a.game) ||
+      a.level !== "human") &&
     a.seats !== 2
   )
     throw new Rejected("Choose two seats.");
   if (a.level === "human" && ids.length < a.seats)
     throw new Rejected("Choose fewer seats or invite more people.");
+  if (["truth", "either", "sketch"].includes(a.game) && a.level !== "human")
+    throw new Rejected("Choose squad play.");
   const seed = randomInt(1, 2147483647),
     players = [ctx.user];
   if (a.level !== "human") players.push("bot");
@@ -49,6 +55,10 @@ export async function create(
     updated: Date.now(),
     position: started ? games[a.game].setup(players, seed) : null,
   };
+  if (a.game === "trivia" && a.ai) {
+    s.questions = await quiz(ctx, seed);
+    if (s.position) loadQuiz(s.position, s.questions);
+  }
   await ctx.sql.begin(async (tx) => {
     await tx`select id from conversations where id=${s.room} for update`;
     const [member] =

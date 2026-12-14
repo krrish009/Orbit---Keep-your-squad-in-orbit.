@@ -63,7 +63,7 @@ const sections = [
   {
     name: "Arena",
     icon: Gamepad2,
-    description: "Invite your squad to play Tic-Tac-Toe, Ludo and Chess.",
+    description: "Pick from 15 board, card, puzzle and party games.",
     phase: 3,
   },
   {
@@ -332,7 +332,7 @@ function Dashboard() {
                               <ArrowUpRight size={17} />
                               <h3>{name}</h3>
                               <small>
-                                {phase <= 3 ? "Available" : "Phase 0" + phase}
+                                {phase <= 6 ? "Available" : "Phase 0" + phase}
                               </small>
                             </button>
                           ))}

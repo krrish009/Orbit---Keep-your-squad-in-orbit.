@@ -144,9 +144,15 @@ test(
       await expect(a.locator(".worlds audio")).toHaveCount(1, {
         timeout: 20000,
       });
-      await b.locator(".sector").click({ position: { x: 7, y: 8 } });
+      await b.locator(".sector").click({ position: { x: 34, y: 32 } });
+      await expect(a.locator('.walker[data-near="false"]')).toHaveCount(1);
       await expect(a.locator(".worlds audio")).toHaveCount(0, {
         timeout: 12000,
+      });
+      await b.locator(".sector").click();
+      await expect(a.locator('.walker[data-near="true"]')).toHaveCount(2);
+      await expect(a.locator(".worlds audio")).toHaveCount(1, {
+        timeout: 16000,
       });
     } catch (error) {
       for (const page of [a, b])

@@ -14,7 +14,28 @@ import { grid } from "./grid";
 import { ludo } from "./ludo";
 import { chess } from "./chess";
 import { prism } from "./prism";
-export const games = { grid, ludo, chess, prism };
+import { teen, rummy, tricks } from "./cards";
+import { carrom, climb, four } from "./sports";
+import { sketch, cipher, trivia, truth, either } from "./party";
+export { loadQuiz, type Quiz } from "./party";
+export { jumps } from "./sports";
+export const games = {
+  teen,
+  rummy,
+  tricks,
+  carrom,
+  climb,
+  four,
+  sketch,
+  cipher,
+  trivia,
+  truth,
+  either,
+  grid,
+  ludo,
+  chess,
+  prism,
+};
 export { offset, safe } from "./ludo";
 export { chessPosition } from "./chess";
 export type { Position } from "./core";

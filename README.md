@@ -1,6 +1,6 @@
 # Orbit · Keep your squad in orbit
 
-Phase 4 adds opt-in Copilot tools for conversations, games and calls. Phase 5 adds Call Studio and stage rooms.
+Phase 6 adds persistent Worlds, daily rewards, time capsules and eleven more Arena games.
 
 ## Run locally
 
@@ -41,12 +41,23 @@ The Compose media server is for same-computer testing. Its development keys and 
 
 Sign in and create or select a conversation in Comms. Open **Arena**, select that conversation, then pick a game and an opponent. Choose **Invite to play** for Squad members or **Play bot** for practice. Invitations and results are visible to the conversation, including bot matches. A member can open a card in Comms to join, resume or watch. During a call, the Arena button places the game next to a participant filmstrip.
 
-| Game        | Seats | How to play                                                                                                                                                                                                                              |
-| ----------- | ----- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Tic-Tac-Toe | 2     | X goes first. Complete a line of three. The hard bot uses minimax.                                                                                                                                                                       |
-| Ludo        | 2–4   | Roll six to launch. Each six or capture gives an extra turn. Stars and starting squares are safe. The last step needs an exact roll. Lite mode uses a flat die.                                                                          |
-| Chess       | 2     | White goes first. Select a piece to show legal squares. Each side has five minutes without increment. The bar shows material balance. Hard mode runs Stockfish.js 17.1 Lite at depth seven, with a legal capture-first fallback if busy. |
-| Prism Relay | 2–4   | Match colour or number. A number match keeps the turn. Draw one and pass if stuck. Empty your hand first. Spectators see hand sizes only.                                                                                                |
+| Game             | Seats | How to play                                                                                                                                                                                                                              |
+| ---------------- | ----- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Tic-Tac-Toe      | 2     | X goes first. Complete a line of three. The hard bot uses minimax.                                                                                                                                                                       |
+| Ludo             | 2–4   | Roll six to launch. Each six or capture gives an extra turn. Stars and starting squares are safe. The last step needs an exact roll. Lite mode uses a flat die.                                                                          |
+| Chess            | 2     | White goes first. Select a piece to show legal squares. Each side has five minutes without increment. The bar shows material balance. Hard mode runs Stockfish.js 17.1 Lite at depth seven, with a legal capture-first fallback if busy. |
+| Prism Relay      | 2–4   | Match colour or number. A number match keeps the turn. Draw one and pass if stuck. Empty your hand first. Spectators see hand sizes only.                                                                                                |
+| Teen Patti       | 2     | One three-card showdown. Each player starts with 100 virtual coins and antes one. Show or raise by four. The opponent can match or fold. Coins reset each hand.                                                                          |
+| Pocket Rummy     | 2     | Draw one, discard one. Make two three-card melds with at least one suited run. No jokers. The round draws after 50 discards or an empty stock.                                                                                           |
+| Call Break       | 2–4   | One 13-trick contract round. Spades trump. Follow suit and beat the current card when possible. Missing a contract costs the bid.                                                                                                        |
+| Carrom           | 2     | Aim from the fixed baseline and strike seven shared coins. Pocketing scores another shot. Striker fouls cost a point. Highest score at 20 shots or an empty board wins.                                                                  |
+| Snakes & Ladders | 2     | Reach 100 exactly. A six earns another roll.                                                                                                                                                                                             |
+| Gravity Four     | 2     | Drop a disc to make a horizontal, vertical or diagonal line of four.                                                                                                                                                                     |
+| Pixel Sketch     | 2     | Draw a secret prompt on a 12 × 12 grid. Your partner guesses once. Squad only.                                                                                                                                                           |
+| Five Signals     | 2     | Alternate guesses from a shared word list. Match five letters within ten turns.                                                                                                                                                          |
+| Trivia           | 2     | Four alternating questions. Optional Claude generation uses the creator’s budget and a random seed. Generated questions can contain mistakes. The default deck works offline from the AI provider.                                       |
+| Truth or Dare    | 2–4   | Answer in a call or in person. Pass freely. Two rounds, Squad only.                                                                                                                                                                      |
+| Would You Rather | 2–4   | Compare choices after everyone votes. Three rounds, Squad only.                                                                                                                                                                          |
 
 Bot practice uses two seats. Human wins add 25 XP and one win to the conversation leaderboard. Bot victories by human players add 5 XP. Rematch opens another invitation. Resigning a two-seat game awards the other player the win. In larger groups it closes the match.
 
@@ -79,8 +90,8 @@ Before public deployment, configure TLS and proxy-aware rate limits, verify real
 ## Workspace
 
 - `apps/web` contains Next.js App Router, Tailwind, Motion, Zustand and TanStack Query.
-- `apps/server` contains Fastify, Drizzle, PostgreSQL and Redis. The API applies fifteen ordered SQL migrations on startup with an advisory lock and checksums. Append new migrations instead of editing applied files.
-- `packages/shared-types` contains runtime Zod contracts. `packages/ui` contains shared interface components. `packages/game-engine` contains deterministic rules and player-specific views for all four games.
+- `apps/server` contains Fastify, Drizzle, PostgreSQL and Redis. The API applies sixteen ordered SQL migrations on startup with an advisory lock and checksums. Append new migrations instead of editing applied files.
+- `packages/shared-types` contains runtime Zod contracts. `packages/ui` contains shared interface components. `packages/game-engine` contains deterministic rules and player-specific views for all 15 games.
 - `e2e` exercises the real HTTP proxy, cookies and browser UI. Only run these tests against a local development database. They create test accounts.
 
 ## Verify

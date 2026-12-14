@@ -594,3 +594,133 @@
     flex-basis: 100px;
   }
 }
+.arena .arena-picker {
+  max-height: min(46vh, 440px);
+  overflow: auto;
+  padding: 2px 6px 8px 2px;
+  scrollbar-color: var(--a) transparent;
+}
+.arena-picker button:nth-child(3n + 5) {
+  --tone: #ffad89;
+}
+.arena-picker button:nth-child(3n + 6) {
+  --tone: #b29aff;
+}
+.arcade {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 13px;
+  max-width: 660px;
+  text-align: center;
+  margin: auto;
+  padding-block: 14px;
+}
+.arcade > strong {
+  color: var(--a);
+  white-space: pre-wrap;
+}
+.arcade p {
+  line-height: 1.55;
+  margin: 0;
+  white-space: pre-wrap;
+}
+.choices,
+.pocket {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  justify-content: center;
+}
+.pocket span {
+  color: #211f2b;
+  background: #fff9e9;
+  border-radius: 7px;
+  padding: 14px 9px;
+  font: bold 18px var(--mono);
+}
+.pocket [data-red="true"] {
+  color: #c12b4c;
+}
+.arcade .gravity,
+.pixels,
+.climb {
+  display: grid;
+  gap: 5px;
+  width: min(100%, 370px);
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  background: #272858;
+  border-radius: 16px;
+  padding: 10px;
+}
+.gravity span {
+  border-radius: 50%;
+  aspect-ratio: 1;
+  background: #10132c;
+  box-shadow: inset 0 3px 6px #08071a66;
+}
+.gravity [data-disc="1"] {
+  background: #56f4d3;
+}
+.gravity [data-disc="2"] {
+  background: #ff928f;
+}
+.gravity button {
+  padding: 7px;
+}
+.pixels {
+  grid-template-columns: repeat(12, 1fr);
+  gap: 1px;
+  touch-action: manipulation;
+}
+.arcade .pixels button {
+  padding: 0;
+  border-radius: 2px;
+  aspect-ratio: 1;
+  background: #10132c;
+  opacity: 1;
+}
+.arcade .pixels button[aria-pressed="true"] {
+  background: #77e8ee;
+}
+.climb {
+  grid-template-columns: repeat(10, 1fr);
+  gap: 2px;
+  width: min(100%, 480px);
+  padding: 5px;
+}
+.climb span {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  background: #191b36;
+  border-radius: 4px;
+  font-size: clamp(9px, 1vw, 13px);
+}
+.climb b:not(:empty) {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: #e78bba;
+  color: #190d31;
+  border-radius: 50%;
+}
+.climb [data-jump="up"] {
+  color: #77f1c8;
+}
+.climb [data-jump="down"] {
+  color: #ff8599;
+}
+.arcade svg.carrom {
+  width: min(100%, 380px);
+  height: auto;
+  background: radial-gradient(circle, #ffe7b2, #ebb87d);
+  border: 9px solid #643934;
+  border-radius: 18px;
+}
+.arcade input[type="range"] {
+  accent-color: var(--a);
+  vertical-align: middle;
+}

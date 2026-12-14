@@ -112,9 +112,9 @@ function useSession(
       reload((n) => n + 1);
     }
   }
-  const create = (game: Slug, level: Level, seats: number) =>
+  const create = (game: Slug, level: Level, seats: number, ai = false) =>
     roomId &&
-    void apply({ op: "game:create", room: roomId, game, level, seats });
+    void apply({ op: "game:create", room: roomId, game, level, seats, ai });
   function move(m: string) {
     if (match)
       void apply({

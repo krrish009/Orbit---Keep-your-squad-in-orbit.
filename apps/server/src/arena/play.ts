@@ -1,4 +1,4 @@
-import { games } from "@orbit/game-engine";
+import { games, loadQuiz } from "@orbit/game-engine";
 import type { Action } from "@orbit/shared-types";
 import { Rejected, type Context } from "../chat/gateway";
 import { finish, type Session } from "./store";
@@ -54,6 +54,7 @@ export async function play(ctx: Context, a: Input, ids: string[]) {
       if (s.players.length === s.seats) {
         s.status = "playing";
         s.position = rules.setup(s.players, Number(row.seed));
+        if (s.questions) loadQuiz(s.position, s.questions);
       }
       await log(user, "join");
     } else if (a.op === "game:leave") {

@@ -1,20 +1,48 @@
 import { z } from "zod";
 export const titles = {
+  teen: "Teen Patti",
+  rummy: "Pocket Rummy",
+  tricks: "Call Break",
+  carrom: "Carrom",
+  climb: "Snakes & Ladders",
+  four: "Gravity Four",
+  sketch: "Pixel Sketch",
+  cipher: "Five Signals",
+  trivia: "Trivia",
+  truth: "Truth or Dare",
+  either: "Would You Rather",
   grid: "Tic-Tac-Toe",
   ludo: "Ludo",
   chess: "Chess",
   prism: "Prism Relay",
 };
-export const Game = z.enum(["grid", "ludo", "chess", "prism"]);
+export const Game = z.enum([
+  "grid",
+  "ludo",
+  "chess",
+  "prism",
+  "teen",
+  "rummy",
+  "tricks",
+  "carrom",
+  "climb",
+  "four",
+  "sketch",
+  "cipher",
+  "trivia",
+  "truth",
+  "either",
+]);
 export const Difficulty = z.enum(["human", "easy", "hard"]);
 const id = z.uuid(),
   session = { room: id, id },
-  move = z.string().min(1).max(10);
+  move = z.string().min(1).max(40);
 export const arenaCommands = [
   z.object({
     op: z.literal("game:create"),
     room: id,
     game: Game,
+    ai: z.boolean().optional(),
     level: Difficulty,
     seats: z.number().int().min(2).max(4),
   }),
@@ -77,3 +105,15 @@ export type Level = z.infer<typeof Difficulty>;
 export type MatchView = z.infer<typeof Match>;
 export type Overview = z.infer<typeof Lobby>;
 export type Board = z.infer<typeof PublicBoard>;
+export const QuizBank = z
+  .array(
+    z.object({
+      question: z.string().trim().min(5).max(155),
+      answers: z
+        .array(z.string().trim().min(1).max(50))
+        .length(3)
+        .refine((v) => new Set(v).size === 3),
+      correct: z.number().int().min(0).max(2),
+    }),
+  )
+  .length(4);

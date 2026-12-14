@@ -55,6 +55,13 @@ test("two separate accounts exchange messages, reactions, files and group invita
     await a.getByLabel("Opponent").selectOption("easy");
     await a.getByText("Play bot", { exact: true }).click();
     await expect(a.locator(".hand button")).toHaveCount(5);
+    await a.getByText("All matches", { exact: true }).click();
+    await a.locator('[data-game="four"]').click();
+    await a.getByLabel("Opponent").selectOption("easy");
+    await a.getByText("Play bot", { exact: true }).click();
+    await a.getByRole("button", { name: "Drop 4", exact: true }).click();
+    await expect(a.locator('.gravity [data-disc="1"]')).toHaveCount(1);
+    await expect(a.locator('.gravity [data-disc="2"]')).toHaveCount(1);
     for (const page of [a, b])
       await page
         .getByRole("navigation")

@@ -4,6 +4,7 @@ import { ArrowLeft, Trophy, Gamepad2 } from "lucide-react";
 import { titles } from "@orbit/shared-types";
 import { Grid, Prism, Chessboard } from "./boards";
 import { LobbyPanel, Seats } from "./lobby";
+import { Arcade } from "./arcade";
 import { Race } from "./ludo";
 import { useArena } from "./session";
 export function Arena({ compact = false }: { compact?: boolean }) {
@@ -106,8 +107,8 @@ export function Arena({ compact = false }: { compact?: boolean }) {
                         +{m.level === "human" ? 25 : 5} XP · {lobby?.xp} total
                       </strong>
                       <progress
-                        value={(lobby?.xp ?? 0) % 100 || 100}
-                        max={100}
+                        value={(lobby?.xp ?? 0) % 50 || 50}
+                        max={50}
                       />
                     </>
                   )}
@@ -136,8 +137,10 @@ export function Arena({ compact = false }: { compact?: boolean }) {
                   <Race b={b} />
                 ) : m.game === "chess" ? (
                   <Chessboard b={b} />
-                ) : (
+                ) : m.game === "prism" ? (
                   <Prism b={b} />
+                ) : (
+                  <Arcade key={m.id} game={m.game} b={b} />
                 ))}
               <div className="cheers">
                 <button

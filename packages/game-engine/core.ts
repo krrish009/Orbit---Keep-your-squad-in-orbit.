@@ -29,7 +29,8 @@ export function initial(
 ): Position {
   if (
     players.length < 2 ||
-    players.length > (game === "grid" || game === "chess" ? 2 : 4) ||
+    players.length >
+      (["tricks", "ludo", "prism", "truth", "either"].includes(game) ? 4 : 2) ||
     new Set(players).size !== players.length
   )
     throw Error("Invalid seats");
