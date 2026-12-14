@@ -1,5 +1,6 @@
 import { useContext } from "react";
 import { CallContext } from "./index";
+import { Effects } from "./effects";
 import { StudioTools, useStudio } from "./studio";
 import { Subtitles } from "../ai/captions";
 import { Arena } from "../arena";
@@ -91,7 +92,11 @@ export default function Stage({
           <Gamepad2 />
           {arena.panel ? "Close" : "Arena"}
         </button>
-        {room && <StudioTools room={room} pass={pass} studio={studio} />}
+        {room && (
+          <StudioTools room={room} pass={pass} studio={studio}>
+            <Effects room={room} />
+          </StudioTools>
+        )}
         {room && <Subtitles room={room} pass={pass} />}
         {active?.answered && <Clock start={active.answered} />}
       </div>
