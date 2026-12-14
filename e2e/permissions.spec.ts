@@ -143,6 +143,65 @@ test("isolate conversations and attachments, deduplicate retries and reject unau
     expect((await (await download(b.token)).body()).toString()).toBe("test");
     expect((await a.act("delete", target)).ok).toBe(true);
     expect((await download(b.token)).status()).toBe(404);
+    const join = { room, action: "join" };
+    expect((await outsider.act("world", join)).ok).toBe(false);
+    expect((await a.act("world", join)).value.xp).toBe(10);
+    expect((await a.act("world", join)).value.xp).toBe(10);
+    expect(
+      (await a.act("world", { room, action: "style", style: "Solar" })).ok,
+    ).toBe(false);
+    await b.act("world", join);
+    const track = (
+      await a.act("world", {
+        room,
+        action: "add",
+        clip: { title: "demo.mp4", size: 1200, kind: "video" },
+      })
+    ).value.queue[0].id;
+    expect(
+      (await b.act("world", { room, action: "vote", track })).value.queue[0]
+        .votes,
+    ).toEqual([b.id]);
+    await b.act("world", {
+      room,
+      action: "clock",
+      track,
+      playing: true,
+      seconds: 9,
+    });
+    expect(
+      (await a.act("world", { room, action: "read" })).value.clock,
+    ).toMatchObject({ track, playing: true, seconds: 9 });
+    const walk = { room, x: 40, y: 50 };
+    expect((await outsider.act("world:move", walk)).ok).toBe(false);
+    await a.act("world:move", walk);
+    expect(
+      (await b.act("world:move", { ...walk, x: 80 })).value.find(
+        (v: { id: string }) => v.id === a.id,
+      ).near,
+    ).toBe(false);
+    expect(
+      (await b.act("world:move", walk)).value.find(
+        (v: { id: string }) => v.id === a.id,
+      ).near,
+    ).toBe(true);
+    const capsule = {
+      room,
+      action: "seal",
+      key: randomUUID(),
+      body: "future-note",
+      at: Date.now() + 2500,
+    };
+    expect((await a.act("world", capsule)).ok).toBe(true);
+    expect(JSON.stringify(await b.act("history", { room }))).not.toContain(
+      "future-note",
+    );
+    await expect
+      .poll(
+        async () => JSON.stringify((await b.act("history", { room })).value),
+        { timeout: 9000 },
+      )
+      .toContain("future-note");
     const create = async (game: string, level = "human", channel = room) => {
       const r = await a.act("game:create", {
         game,

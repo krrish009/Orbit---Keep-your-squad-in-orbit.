@@ -1,3 +1,4 @@
+import { WorldAction, Move } from "./worlds";
 import { arenaCommands } from "./arena";
 import { callCommands, StudioAction } from "./calls";
 import { z } from "zod";
@@ -97,6 +98,8 @@ export const Send = z
   })
   .refine((v) => v.body || v.file);
 export const Command = z.discriminatedUnion("op", [
+  WorldAction,
+  Move,
   ...callCommands,
   StudioAction,
   ...arenaCommands,

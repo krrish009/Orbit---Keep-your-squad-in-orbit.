@@ -1,4 +1,5 @@
 "use client";
+import { Worlds } from "./worlds";
 import { useEffect, useState } from "react";
 import {
   QueryClient,
@@ -90,7 +91,7 @@ function Dashboard() {
   const unread = live.inbox?.rooms.reduce((n, r) => n + r.unread, 0) ?? 0;
   function navigate(name: string) {
     select(name);
-    if (["Comms", "Calls", "Arena", "Copilot"].includes(name))
+    if (["Comms", "Calls", "Arena", "Copilot", "Worlds"].includes(name))
       setOpen(!session);
     else if (!session) setOpen(true);
   }
@@ -240,7 +241,9 @@ function Dashboard() {
                 data-calls={selected === "Calls" && !!session}
               >
                 <Rail items={sections} active={selected} select={navigate} />
-                {selected === "Copilot" && session ? (
+                {selected === "Worlds" && session ? (
+                  <Worlds live={live} />
+                ) : selected === "Copilot" && session ? (
                   <Copilot />
                 ) : selected === "Arena" && session ? (
                   <Arena />
@@ -266,17 +269,19 @@ function Dashboard() {
                         >
                           <div className="eyebrow">
                             <Aperture size={16} />{" "}
-                            {active.name === "Copilot"
-                              ? "Sign in to use Copilot"
-                              : active.name === "Arena"
-                                ? "Sign in to play"
-                                : active.name === "Calls"
-                                  ? "Sign in to call"
-                                  : active.name === "Comms"
-                                    ? "Sign in to chat"
-                                    : active.phase
-                                      ? "Planned · Phase 0" + active.phase
-                                      : "Mission control"}
+                            {active.name === "Worlds"
+                              ? "Sign in to explore Worlds"
+                              : active.name === "Copilot"
+                                ? "Sign in to use Copilot"
+                                : active.name === "Arena"
+                                  ? "Sign in to play"
+                                  : active.name === "Calls"
+                                    ? "Sign in to call"
+                                    : active.name === "Comms"
+                                      ? "Sign in to chat"
+                                      : active.phase
+                                        ? "Planned · Phase 0" + active.phase
+                                        : "Mission control"}
                           </div>
                           <h1>
                             {active.phase ? (
@@ -337,7 +342,7 @@ function Dashboard() {
                 )}
                 {(open ||
                   (!session &&
-                    ["Comms", "Calls", "Arena", "Copilot"].includes(
+                    ["Comms", "Calls", "Arena", "Copilot", "Worlds"].includes(
                       selected,
                     ))) && (
                   <Panel className="account">
@@ -398,9 +403,13 @@ function Dashboard() {
                         enter={(s) => {
                           enter(s);
                           if (
-                            ["Comms", "Calls", "Arena", "Copilot"].includes(
-                              selected,
-                            )
+                            [
+                              "Comms",
+                              "Calls",
+                              "Arena",
+                              "Copilot",
+                              "Worlds",
+                            ].includes(selected)
                           )
                             setOpen(false);
                         }}

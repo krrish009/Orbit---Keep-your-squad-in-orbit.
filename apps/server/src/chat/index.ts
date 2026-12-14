@@ -1,3 +1,4 @@
+import { world, move } from "../worlds";
 import { studio } from "../calls/studio";
 import { arena } from "../arena";
 import { history as callHistory } from "../calls/history";
@@ -16,6 +17,10 @@ import { change } from "./actions";
 import { push } from "./push";
 export async function handle(ctx: Context, a: Action) {
   switch (a.op) {
+    case "world":
+      return world(ctx, a);
+    case "world:move":
+      return move(ctx, a);
     case "call:studio":
       return studio(ctx, a);
     case "game:state":

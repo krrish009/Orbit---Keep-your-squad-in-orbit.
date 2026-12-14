@@ -1,0 +1,184 @@
+.worlds .cluster {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 10px 0;
+}
+.worlds .cluster button {
+  padding: 9px 12px;
+  overflow-wrap: anywhere;
+  max-width: 100%;
+}
+.worlds .sector {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  height: clamp(330px, 48vh, 620px);
+  cursor: crosshair;
+  --floor: #573243;
+  --sky: #e88872;
+  background:
+    linear-gradient(165deg, transparent, #17142f88),
+    repeating-linear-gradient(0deg, #ffffff09 0 2px, transparent 2px 26px),
+    var(--floor);
+}
+.worlds [data-scene="Rooftop"] {
+  --floor: #234761;
+  --sky: #4caec3;
+}
+.worlds [data-scene="Cozy room"] {
+  --floor: #58407d;
+  --sky: #cc98ed;
+}
+.worlds [data-night="true"] {
+  --sky: #231b58;
+}
+.skyline {
+  position: absolute;
+  inset: 0 0 64%;
+  background:
+    radial-gradient(
+      circle at 66% 31%,
+      #ffe9b7 0 15px,
+      #ebc68744 16px,
+      transparent 55px
+    ),
+    linear-gradient(var(--sky), #dd9f98);
+  display: flex;
+  align-items: flex-end;
+  border-bottom: 6px solid #13162d;
+}
+.skyline i {
+  flex: 1;
+  background:
+    repeating-linear-gradient(0deg, #252441 0 6px, transparent 6px 10px),
+    repeating-linear-gradient(90deg, #2a2647 0 6px, #ffcc8270 6px 9px), #39345f;
+}
+[data-scene="Café"] .skyline {
+  border-top: 15px dashed #fdbb84;
+}
+[data-scene="Cozy room"] .skyline {
+  inset-inline: 18%;
+  box-shadow: 0 0 0 9px #30214d;
+}
+.rug {
+  position: absolute;
+  left: 31%;
+  top: 41%;
+  width: 38%;
+  height: 44%;
+  background: #1718344a;
+  border-radius: 50%;
+  border: 4px double #f6b8ce4d;
+  box-shadow: inset 0 0 0 9px #ffbbdc13;
+}
+.decor {
+  position: absolute;
+  top: 37%;
+  left: 41%;
+  font-size: clamp(20px, 3vw, 42px);
+  pointer-events: none;
+}
+.worlds .sector button,
+.walker {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  flex-direction: column;
+  text-align: center;
+}
+.worlds .sector button {
+  gap: 4px;
+  padding: 10px;
+  font-size: 12px;
+  background: #161630ed;
+  box-shadow:
+    0 6px 0 #101125,
+    0 15px 30px #08082255;
+  color: white;
+}
+.sector button svg {
+  color: var(--a);
+}
+.walker {
+  pointer-events: none;
+  transition:
+    left 0.12s linear,
+    top 0.12s linear;
+  font-size: 28px;
+  filter: drop-shadow(0 5px 6px #0b0723);
+}
+.walker small {
+  display: block;
+  border-radius: 20px;
+  background: #101424df;
+  font-size: 11px;
+  padding: 3px 6px;
+  max-width: 92px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: white;
+}
+.walker[data-near="true"] small {
+  color: #85ffdc;
+}
+[data-trail="Aurora"] {
+  filter: drop-shadow(0 0 10px #56f6cf);
+}
+[data-trail="Solar"] {
+  filter: drop-shadow(0 0 10px #ffb235);
+}
+[data-trail="Eclipse"] {
+  filter: drop-shadow(0 0 13px #ee48ec);
+}
+.worlds .station {
+  background: #10102688;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  overflow-wrap: anywhere;
+}
+.station h3 {
+  margin-top: 0;
+}
+.station input:not([type="checkbox"]) {
+  padding: 10px;
+  max-width: 100%;
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--bg);
+  color: white;
+  color-scheme: dark;
+}
+.station video,
+.station > svg {
+  width: 100%;
+  background: #070912;
+  border-radius: 14px;
+  max-height: 340px;
+}
+.station > svg {
+  height: 215px;
+  touch-action: none;
+  cursor: crosshair;
+}
+.station [hidden] {
+  display: none;
+}
+@media (max-width: 600px) {
+  .worlds .cluster button {
+    font-size: 12px;
+    padding: 7px;
+  }
+  .worlds .sector button {
+    width: 78px;
+    font-size: 11px;
+  }
+  .worlds .decor {
+    left: 34%;
+  }
+}

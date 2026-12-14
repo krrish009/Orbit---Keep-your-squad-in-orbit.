@@ -148,6 +148,23 @@ test("two separate accounts exchange messages, reactions, files and group invita
     await a.getByLabel("Group members").click();
     await a.getByText("Remove", { exact: true }).click();
     await expect(b.locator(".thread")).toHaveCount(0);
+    for (const page of [a, b]) {
+      await page
+        .getByRole("navigation")
+        .getByRole("button", { name: "Worlds" })
+        .click();
+      await page
+        .getByLabel("World conversation")
+        .selectOption({ label: page === a ? "Dev" : "Asha" });
+    }
+    await expect(b.locator(".walker")).toHaveCount(2);
+    await a.getByRole("button", { name: "Rooftop" }).click();
+    await expect(b.locator(".sector")).toHaveAttribute("data-scene", "Rooftop");
+    await b.getByRole("button", { name: "Capsules" }).click();
+    await expect(b.getByLabel("Capsule message")).toBeVisible();
+    expect(await b.evaluate(() => document.documentElement.scrollWidth)).toBe(
+      375,
+    );
   } finally {
     await a.close();
     await b.close();

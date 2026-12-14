@@ -79,7 +79,7 @@ Before public deployment, configure TLS and proxy-aware rate limits, verify real
 ## Workspace
 
 - `apps/web` contains Next.js App Router, Tailwind, Motion, Zustand and TanStack Query.
-- `apps/server` contains Fastify, Drizzle, PostgreSQL and Redis. The API applies fourteen ordered SQL migrations on startup with an advisory lock and checksums. Append new migrations instead of editing applied files.
+- `apps/server` contains Fastify, Drizzle, PostgreSQL and Redis. The API applies fifteen ordered SQL migrations on startup with an advisory lock and checksums. Append new migrations instead of editing applied files.
 - `packages/shared-types` contains runtime Zod contracts. `packages/ui` contains shared interface components. `packages/game-engine` contains deterministic rules and player-specific views for all four games.
 - `e2e` exercises the real HTTP proxy, cookies and browser UI. Only run these tests against a local development database. They create test accounts.
 
@@ -113,3 +113,11 @@ The development server automatically prepares background and face effects. Run `
 2. In **Studio**, hosts choose the shared palette and start or close polls. Each member can change their vote until the poll closes. Screen shares have a temporary pen, laser pointer and eraser. Annotations and throws reach currently connected participants only.
 3. Enable **Hear soundboard** to play and receive sound effects. Voice filters require an active microphone. Poor connection quality turns on Low data, which pauses camera video. Turn Low data off and enable your camera again to resume.
 4. Start your camera, then choose **Blur**, **Orbit**, **Glasses**, **Mono** or **Avatar**. The Web Worker processes 640 × 360 frames locally. Avatar follows head position, blinking, smiling and jaw movement. Use a current Chromium browser with WebGL, OffscreenCanvas and canvas stream capture. Your original video is visible before the effect is applied. Effects are cosmetic and can miss faces or background areas.
+
+## Worlds
+
+Open **Worlds** and choose a conversation. Each conversation owns one persistent space. Anyone in it can change the scene, sketch, vote on titles or control the shared playhead. The sky follows each viewer’s local time. Click the floor or use the arrow keys to walk. Join proximity voice to publish your microphone to nearby members. Distance controls subscriptions in the client. Anyone in the conversation can move close enough to listen.
+
+The TV and jukebox sync metadata and a server clock. Each viewer needs a permitted local copy with the same filename and size. Use **Enable playback** if the browser blocks autoplay. No media file is uploaded or streamed by Orbit.
+
+Open **Capsules** to schedule text in Comms for up to one year. The server releases due messages every three seconds while running and catches up after restarts. Current conversation members see released messages. Removing the sender from the conversation cancels pending capsules. Visits award 10 XP once per UTC day. Consecutive days build your streak. Every 50 XP advances a level. Choose an unlocked avatar glow in **Trails**.

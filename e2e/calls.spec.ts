@@ -134,6 +134,20 @@ test(
       });
       await click(a, "Close studio");
       await click(a, "End call");
+      for (const page of [a, b]) {
+        await page
+          .getByRole("navigation")
+          .getByRole("button", { name: "Worlds" })
+          .click();
+        await click(page, "Join proximity voice");
+      }
+      await expect(a.locator(".worlds audio")).toHaveCount(1, {
+        timeout: 20000,
+      });
+      await b.locator(".sector").click({ position: { x: 7, y: 8 } });
+      await expect(a.locator(".worlds audio")).toHaveCount(0, {
+        timeout: 12000,
+      });
     } catch (error) {
       for (const page of [a, b])
         console.log(

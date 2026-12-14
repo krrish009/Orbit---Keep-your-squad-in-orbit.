@@ -1,3 +1,4 @@
+import { deliver } from "./worlds";
 import { settings } from "./config";
 import { postNotes } from "./ai/speech";
 import { copilot } from "./ai/routes";
@@ -125,6 +126,13 @@ const notifyNotes = gateway(
 media(app, db, redis, config, store.current);
 copilot(app, db, redis, store.current);
 pushRoutes(app, db, store.current);
+const capsuleTimer = setInterval(
+  () =>
+    void deliver(db.$client, notifyNotes).catch(() =>
+      app.log.warn("Capsules pending"),
+    ),
+  3000,
+);
 const notesTimer = setInterval(
   () =>
     void postNotes(db, redis, notifyNotes).catch(() =>
@@ -140,6 +148,7 @@ const callsTimer = setInterval(
 app.addHook("onClose", async () => {
   clearInterval(callsTimer);
   clearInterval(notesTimer);
+  clearInterval(capsuleTimer);
   redis.disconnect();
   await db.$client.end();
 });

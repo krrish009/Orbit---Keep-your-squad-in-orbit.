@@ -29,3 +29,4 @@ export * from "./comms";
 export * from "./calls";
 export * from "./arena";
 export * from "./ai";
+export * from "./worlds";
