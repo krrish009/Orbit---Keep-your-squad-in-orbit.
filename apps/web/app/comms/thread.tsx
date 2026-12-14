@@ -1,3 +1,4 @@
+import { flagged } from "@orbit/shared-types";
 import { Sparkles } from "lucide-react";
 import { useAI } from "../ai";
 import { Invite } from "../arena";
@@ -353,6 +354,23 @@ export function Thread({
           </span>
           <button aria-label="Cancel action" onClick={cancel}>
             <X />
+          </button>
+        </div>
+      )}
+      {flagged(draft) && (
+        <div className="notice">
+          <span className="grow">This may sound heated.</span>
+          <button
+            onClick={() =>
+              assistant.open({
+                room: room.id,
+                task: "Mediator",
+                draft,
+                insert: write,
+              })
+            }
+          >
+            Review privately
           </button>
         </div>
       )}

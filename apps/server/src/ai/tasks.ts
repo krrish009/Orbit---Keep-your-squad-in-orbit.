@@ -1,7 +1,23 @@
+import { flagged } from "@orbit/shared-types";
+export { flagged };
 import { type Question, type Task } from "@orbit/shared-types";
 import { AIError, generate, type Client, options, rate } from "./service";
 import { member, records } from "./memory";
 const instruction: Record<Task, string> = {
+  Mediator:
+    "Rewrite only the supplied draft calmly in the same language. Preserve boundaries and facts, remove insults. Return just the new draft.",
+  "Study coach":
+    "Teach the selected topic using a worked example, then ask one practice question. Use the learner's answer for feedback.",
+  "Interview coach":
+    "Act as an interviewer for the requested role. Give specific feedback on any supplied answer and ask one follow-up question.",
+  Icebreaker:
+    "Offer three friendly, inclusive conversation starters about the topic.",
+  "Game master":
+    "Host a short, family-friendly improv game. Supply rules, a scene and the next turn.",
+  "Task draft":
+    "Extract one actionable task title from this transcript in at most 160 characters. Return only the title.",
+  Diagram:
+    "Turn the supplied sketch coordinates and labels into a clean flowchart. Return ONLY JSON as an object with a lines property. Each line is an array of 2 to 5 points with numeric x and y between 0 and 100. At most 12 lines. Align nodes and connect them. No markdown.",
   Ask: "Answer the question using relevant records. Cite [1], [2] etc by record number. Say when evidence is missing.",
   "Smart reply":
     "Suggest three short natural replies to the latest messages, one per line.",
@@ -20,21 +36,27 @@ const instruction: Record<Task, string> = {
   "Call notes":
     "Provide concise notes with decisions, next steps, owners and open questions. Use [number] citations and distinguish unanswered questions.",
 };
-export function flagged(s: string) {
-  return (
-    /\b(?:idiot|stupid|hate you|shut up|loser|moron|kill yourself)\b|[!?]{4,}/i.test(
-      s,
-    ) || /[A-Z]{12}/.test(s)
-  );
-}
 export async function answer(c: Client, q: Question) {
   await member(c, q.room);
   const { task, input, language } = q;
   if (
     !input &&
-    ["Ask", "Rewrite", "Translate", "Review tone", "Search"].includes(task)
+    [
+      "Ask",
+      "Diagram",
+      "Task draft",
+      "Mediator",
+      "Study coach",
+      "Interview coach",
+      "Rewrite",
+      "Translate",
+      "Review tone",
+      "Search",
+    ].includes(task)
   )
     throw new AIError("Enter a question or draft first.");
+  if (task === "Mediator" && !flagged(input))
+    return { text: input, sources: [] };
   if (task === "Review tone" && !flagged(input))
     return {
       text: "No match in the local tone filter. This is a limited keyword check.",
@@ -62,6 +84,13 @@ export async function answer(c: Client, q: Question) {
   if (task === "Call notes" && !q.call) throw new AIError("Select a call.");
   const sources = [
     "Rewrite",
+    "Diagram",
+    "Task draft",
+    "Mediator",
+    "Study coach",
+    "Interview coach",
+    "Icebreaker",
+    "Game master",
     "Translate",
     "Review tone",
     "Commentary",

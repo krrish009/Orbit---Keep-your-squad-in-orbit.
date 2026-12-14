@@ -172,6 +172,7 @@ export function Copilot({
         {tasks
           .filter(
             (t) =>
+              t !== "Diagram" &&
               (t !== "Commentary" || target?.game) &&
               (t !== "Call notes" || target?.call),
           )

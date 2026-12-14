@@ -1,3 +1,5 @@
+import { Sheet, Answer } from "@orbit/shared-types";
+import { useAI, ai } from "../ai";
 import { Planner } from "./planner";
 import { useEffect, useRef, useState } from "react";
 import { Desk, type Operation, type Workspace } from "@orbit/shared-types";
@@ -71,7 +73,42 @@ function tidy(l: Line): Line {
     { x, y },
   ];
 }
-function Board({ data, run }: Tools) {
+function Board({ data, run, room }: Tools) {
+  const { token } = useAI();
+  const [message, note] = useState("");
+  const [proposal, offer] = useState<{ revision: number; lines: Line[] }>();
+  async function diagram() {
+    if (
+      !confirm(
+        "Share sampled drawing points and note labels with Claude to preview a diagram?",
+      )
+    )
+      return;
+    note("Preparing preview…");
+    try {
+      const input = JSON.stringify({
+        lines: sheet.lines
+          .slice(-12)
+          .map((l) =>
+            l
+              .filter((_, i) => i % Math.ceil(l.length / 6) === 0)
+              .map((p) => [Math.round(p.x), Math.round(p.y)]),
+          ),
+        notes: sheet.notes.map((n) => [n.x, n.y, n.text.slice(0, 60)]),
+      });
+      const response = Answer.parse(
+        await ai(token, "", { room, task: "Diagram", consent: true, input }),
+      );
+      const lines = Sheet.shape.lines.parse(JSON.parse(response.text).lines);
+      if (!lines.length) throw Error("No diagram returned.");
+      offer({ revision, lines });
+      show(false);
+      note("Preview only. Apply to replace the current drawing.");
+    } catch (e) {
+      note(readable(e));
+    }
+  }
+
   const { sheet, revision } = data;
   const [text, write] = useState(""),
     [draft, edit] = useState<{ base: string; text: string }>(),
@@ -116,7 +153,7 @@ function Board({ data, run }: Tools) {
             draw([]);
           }}
         >
-          {[...sheet.lines, line].map((l, i) => (
+          {[...(proposal?.lines ?? sheet.lines), line].map((l, i) => (
             <polyline
               key={i}
               fill="none"
@@ -201,6 +238,35 @@ function Board({ data, run }: Tools) {
           </button>
         )}
       </form>
+      <div className="cluster">
+        <button disabled={!sheet.lines.length} onClick={() => void diagram()}>
+          AI diagram
+        </button>
+        {proposal && (
+          <>
+            <button
+              disabled={proposal.revision !== revision}
+              onClick={async () => {
+                if (await save({ lines: proposal.lines })) {
+                  offer(undefined);
+                  note("");
+                }
+              }}
+            >
+              Apply diagram
+            </button>
+            <button
+              onClick={() => {
+                offer(undefined);
+                note("");
+              }}
+            >
+              Discard preview
+            </button>
+          </>
+        )}
+        <small>{message}</small>
+      </div>
       <details>
         <summary>Shared code editor</summary>
         <textarea

@@ -5,7 +5,7 @@ import { readable } from "../comms/live";
 import type { Tools } from "./index";
 export function Planner({ room, user, data, run }: Tools) {
   const calls = useContext(CallContext),
-    { token } = useAI();
+    { token, open } = useAI();
   const [title, write] = useState(""),
     [time, when] = useState(""),
     [event, plan] = useState(false),
@@ -123,6 +123,20 @@ export function Planner({ room, user, data, run }: Tools) {
         />
         <button type="button" disabled={busy} onClick={() => void speak()}>
           {on ? "Stop recording" : "Voice draft"}
+        </button>
+        <button
+          type="button"
+          disabled={!title}
+          onClick={() =>
+            open({
+              room,
+              draft: title,
+              task: "Task draft",
+              insert: (t) => write(t.slice(0, 160)),
+            })
+          }
+        >
+          Extract task
         </button>
         <button disabled={busy || on}>
           {event ? "Schedule call" : "Save task"}

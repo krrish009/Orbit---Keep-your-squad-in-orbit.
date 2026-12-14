@@ -1,6 +1,13 @@
 import { z } from "zod";
 export const tasks = [
   "Ask",
+  "Mediator",
+  "Study coach",
+  "Interview coach",
+  "Icebreaker",
+  "Game master",
+  "Task draft",
+  "Diagram",
   "Smart reply",
   "Rewrite",
   "Translate",
@@ -48,3 +55,11 @@ export const Captions = z.object({
 });
 export type Task = (typeof tasks)[number];
 export type Question = z.infer<typeof Prompt>;
+
+export function flagged(s: string) {
+  return (
+    /\b(?:idiot|stupid|hate you|shut up|loser|moron|kill yourself)\b|[!?]{4,}/i.test(
+      s,
+    ) || /[A-Z]{12}/.test(s)
+  );
+}
