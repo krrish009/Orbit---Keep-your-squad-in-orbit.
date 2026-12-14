@@ -1,3 +1,4 @@
+import { Workbench } from "../work";
 import { useEffect, useRef, useState } from "react";
 import {
   Scene,
@@ -17,8 +18,13 @@ import { Player, type Change } from "./player";
 import "./space.css";
 
 export function Worlds({ live }: { live: Live }) {
+  const [desk, toggle] = useState(() =>
+    new URLSearchParams(location.search).has("plan"),
+  );
   const rooms = live.inbox?.rooms ?? [],
-    [id, choose] = useState("");
+    [id, choose] = useState(
+      () => new URLSearchParams(location.search).get("plan") ?? "",
+    );
   const room = rooms.find((r) => r.id === id) ?? rooms[0];
   return (
     <section className="arena glass worlds">
@@ -39,13 +45,30 @@ export function Worlds({ live }: { live: Live }) {
           ))}
         </select>
       </div>
+      <div className="cluster">
+        <button aria-pressed={!desk} onClick={() => toggle(false)}>
+          Hangout
+        </button>
+        <button aria-pressed={desk} onClick={() => toggle(true)}>
+          Workbench
+        </button>
+      </div>
       {room && live.inbox && live.connected ? (
-        <Visit
-          key={room.id + live.inbox.me.id}
-          channel={room}
-          user={live.inbox.me.id}
-          request={live.request}
-        />
+        desk ? (
+          <Workbench
+            key={room.id + live.inbox.me.id}
+            room={room.id}
+            user={live.inbox.me.id}
+            request={live.request}
+          />
+        ) : (
+          <Visit
+            key={room.id + live.inbox.me.id}
+            channel={room}
+            user={live.inbox.me.id}
+            request={live.request}
+          />
+        )
       ) : (
         <p>
           {live.connected

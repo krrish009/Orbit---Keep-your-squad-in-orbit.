@@ -1,0 +1,73 @@
+.bench {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.bench details,
+.bench .surface {
+  background: #080d1ca8;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  margin: 12px 0;
+  padding: 16px;
+}
+.bench summary {
+  color: var(--a);
+  cursor: pointer;
+  font-weight: 600;
+}
+.bench .surface {
+  position: relative;
+  overflow: hidden;
+  height: clamp(260px, 42vh, 470px);
+  background:
+    radial-gradient(#7988cc55 1px, transparent 1px) 0 0/20px 20px,
+    #0b1023;
+}
+.surface > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: crosshair;
+}
+.bench button.sticky {
+  position: absolute;
+  width: 22%;
+  max-height: 22%;
+  background: #ffe390;
+  color: #231c39;
+  transform: rotate(-1deg);
+  overflow: auto;
+  justify-content: start;
+  display: block;
+  font-size: 13px;
+  box-shadow: 0 4px 10px #0005;
+}
+.bench button.sticky:nth-child(odd) {
+  background: #88e9d8;
+  transform: rotate(2deg);
+}
+.bench textarea,
+.bench input:not([type="checkbox"]),
+.bench pre {
+  border: 1px solid var(--line);
+  padding: 10px;
+  background: #0b1227;
+  color: white;
+  border-radius: 8px;
+  min-width: 0;
+  max-width: 100%;
+}
+.bench textarea,
+.bench pre {
+  display: block;
+  white-space: pre-wrap;
+  width: 100%;
+  min-height: 180px;
+  margin-top: 10px;
+  font: 14px/1.6 var(--mono);
+}
+.bench small {
+  color: var(--muted);
+}
