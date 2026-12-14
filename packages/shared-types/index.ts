@@ -30,3 +30,4 @@ export * from "./calls";
 export * from "./arena";
 export * from "./ai";
 export * from "./worlds";
+export * from "./work";
