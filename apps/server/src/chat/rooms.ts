@@ -40,5 +40,5 @@ export async function rooms({ sql, user }: Context) {
  (select count(*)::int from messages x left join message_receipts r on r.message_id=x.id and r.user_id=${user} where x.conversation_id=c.id and x.sender_id<>${user} and x.deleted_at is null and r.read_at is null) unread
  from conversation_members cm join conversations c on cm.conversation_id=c.id
  left join lateral (select * from messages where conversation_id=c.id order by seq desc limit 1) m on true
- where cm.user_id=${user} and c.kind in ('dm','group') order by updated desc`;
+ where cm.user_id=${user} and c.kind in ('dm','group') and not exists(select 1 from friendships f where f.status='blocked' and c.dm_key=least(f.user_id,f.friend_id)::text||':'||greatest(f.user_id,f.friend_id)::text) order by updated desc`;
 }

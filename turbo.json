@@ -21,6 +21,7 @@
         "TURNSTILE_*",
         "APP_ORIGIN",
         "AUTH_MODE",
+        "MODERATOR_IDS",
         "NODE_ENV"
       ]
     },
