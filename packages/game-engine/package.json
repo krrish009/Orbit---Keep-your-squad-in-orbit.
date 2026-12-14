@@ -5,6 +5,9 @@
   "scripts": {
     "typecheck": "tsc --noEmit"
   },
-  "dependencies": {},
+  "dependencies": {
+    "@orbit/shared-types": "workspace:*",
+    "chess.js": "^1.4.0"
+  },
   "exports": "./index.ts"
 }

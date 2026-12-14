@@ -1,3 +1,4 @@
+import { arenaCommands } from "./arena";
 import { callCommands } from "./calls";
 import { z } from "zod";
 const id = z.uuid(),
@@ -51,6 +52,7 @@ export const Media = z.object({
   peaks: z.array(z.number()).optional(),
 });
 export const ChatMessage = z.object({
+  game: z.uuid().nullable().optional(),
   id,
   seq: z.number(),
   client: id,
@@ -69,6 +71,9 @@ export const History = z.array(ChatMessage);
 export const Notify = z.object({
   room: id.optional(),
   event: z.enum([
+    "game:state",
+    "game:over",
+    "game:create",
     "call:invite",
     "call:join",
     "call:end",
@@ -93,6 +98,7 @@ export const Send = z
   .refine((v) => v.body || v.file);
 export const Command = z.discriminatedUnion("op", [
   ...callCommands,
+  ...arenaCommands,
   z.object({ op: z.literal("inbox") }),
   z.object({ op: z.literal("profile"), name, avatar: z.enum(avatars) }),
   z.object({
