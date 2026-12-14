@@ -1,3 +1,4 @@
+import { Social } from "./social";
 import { Review } from "./protection";
 import { Protect } from "./protection";
 import { Vault } from "./vault";
@@ -102,6 +103,7 @@ export const Send = z
   })
   .refine((v) => v.body || v.file);
 export const Command = z.discriminatedUnion("op", [
+  Social,
   Review,
   Protect,
   Vault,

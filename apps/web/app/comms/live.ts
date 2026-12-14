@@ -44,7 +44,11 @@ export function useLive(login: Login | null, visible: boolean) {
     if (!command.success) throw new Denied("Check your input and try again.");
     const result = Result.parse(
       await live
-        .timeout(action.op === "game:create" && action.ai ? 32000 : 9000)
+        .timeout(
+          (action.op === "game:create" && action.ai) || action.op === "social"
+            ? 32000
+            : 9000,
+        )
         .emitWithAck("comms", command.data),
     );
     if (!result.ok) throw new Denied(result.error);

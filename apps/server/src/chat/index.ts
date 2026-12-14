@@ -1,3 +1,4 @@
+import { social } from "../social";
 import { review } from "../review";
 import { protect, limits } from "../protection";
 import { vault } from "../vault";
@@ -23,6 +24,8 @@ export async function handle(ctx: Context, a: Action) {
   if (a.op === "protect") return protect(ctx, a);
   await limits(ctx, a);
   switch (a.op) {
+    case "social":
+      return social(ctx, a);
     case "review":
       return review(ctx, a);
     case "vault":

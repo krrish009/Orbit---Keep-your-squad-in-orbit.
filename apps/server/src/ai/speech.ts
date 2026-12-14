@@ -34,12 +34,6 @@ export function speech(
       throw new AIError("Claude is not configured.", 503);
     await participant(c, call);
     await c.sql`update call_participants set consented_at=case when ${enabled} then now() end where user_id=${c.user} and call_id=${call}`;
-    if (enabled) {
-      const [prefs] =
-        await c.sql`select safe_mode from users where id=${c.user}`;
-      if (prefs?.safe_mode)
-        throw new AIError("Safe mode disables transcription.", 403);
-    }
     if (enabled && notes)
       await c.sql`update calls set notes_requested_by=coalesce(notes_requested_by,${c.user}) where id=${call}`;
     return { enabled };

@@ -12,6 +12,7 @@ export function Planner({ room, user, data, run }: Tools) {
     [status, note] = useState(""),
     [on, set] = useState(false),
     [busy, wait] = useState(false);
+  const recording = useRef(0);
   const rec = useRef<MediaRecorder | null>(null);
   const selected = new URLSearchParams(location.search).get("event");
   const active = calls?.history.find((c) => c.room === room && !c.ended);
@@ -19,6 +20,7 @@ export function Planner({ room, user, data, run }: Tools) {
     location.origin + "/?plan=" + room + "&event=" + id;
   useEffect(
     () => () => {
+      recording.current++;
       const r = rec.current;
       if (r) {
         r.ondataavailable = null;
@@ -40,10 +42,21 @@ export function Planner({ room, user, data, run }: Tools) {
       return;
     wait(true);
     note("");
+    const ticket = ++recording.current;
     let stream: MediaStream | undefined;
     try {
       stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      if (recording.current !== ticket) {
+        stream.getTracks().forEach((t) => t.stop());
+        return;
+      }
       const r = (rec.current = new MediaRecorder(stream));
+      r.onerror = () => {
+        r.ondataavailable = null;
+        r.stream.getTracks().forEach((t) => t.stop());
+        set(false);
+        note("Recording failed.");
+      };
       r.ondataavailable = async (e) => {
         set(false);
         wait(true);

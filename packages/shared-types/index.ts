@@ -33,3 +33,4 @@ export * from "./worlds";
 export * from "./work";
 export * from "./vault";
 export * from "./protection";
+export * from "./social";

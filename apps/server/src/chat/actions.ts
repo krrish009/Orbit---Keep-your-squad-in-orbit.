@@ -18,6 +18,8 @@ export async function change(
       if (!rows.length)
         await tx`insert into message_reactions values(${a.message},${user},${a.emoji})`;
     } else {
+      if (m.type === "poll" && a.op === "edit")
+        throw new Rejected("Poll questions cannot be edited.");
       if (m.type === "game")
         throw new Rejected("Game events cannot be edited.");
       if (m.sender_id !== user)

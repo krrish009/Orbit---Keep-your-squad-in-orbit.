@@ -150,7 +150,7 @@ export function Recap({ initial }: { initial: string }) {
       {link && (
         <>
           <video controls src={link} style={{ width: "100%" }} />
-          <a download={link && "orbit-recap"} href={link}>
+          <a download="orbit-recap" href={link}>
             Download video
           </a>
         </>

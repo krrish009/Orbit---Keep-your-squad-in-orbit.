@@ -1,3 +1,4 @@
+import { Extras } from "./lounge";
 import { flagged } from "@orbit/shared-types";
 import { Sparkles } from "lucide-react";
 import { useAI } from "../ai";
@@ -159,6 +160,7 @@ export function Thread({
             {names.length ? names.join(", ") + " typing…" : status}
           </p>
         </div>
+        <Extras key={room.id} live={live} room={room.id} />
         {(room.kind === "group" || contact) && <Dial room={room} />}
         {room.kind === "group" && (
           <button aria-label="Group members" onClick={members}>

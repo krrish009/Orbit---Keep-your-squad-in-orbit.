@@ -276,6 +276,19 @@ function Visit({
         </div>
         {panel === "Trails" && (
           <>
+            <strong>
+              {data.streak >= 7
+                ? "🏆 Week regular"
+                : data.streak >= 3
+                  ? "🔥 Three-day streak"
+                  : "🌱 Explorer"}{" "}
+              ·{" "}
+              {data.xp >= 100
+                ? "Eclipse unlocked"
+                : data.xp >= 50
+                  ? "Solar unlocked"
+                  : "Rising star"}
+            </strong>
             <p>Visit daily for 10 XP. Game wins also unlock avatar trails.</p>
             <div className="cluster">
               {Style.options.map((style) => (
