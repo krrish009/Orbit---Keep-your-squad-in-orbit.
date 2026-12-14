@@ -1,3 +1,4 @@
+import { Planner } from "./planner";
 import { useEffect, useRef, useState } from "react";
 import { Desk, type Operation, type Workspace } from "@orbit/shared-types";
 import { type Live, readable } from "../comms/live";
@@ -44,6 +45,7 @@ export function Workbench({
   return (
     <div className="bench">
       {error && <p role="alert">{error}</p>}
+      {props && <Planner {...props} />}
       {props && <Board {...props} />}
     </div>
   );

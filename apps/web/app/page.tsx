@@ -108,6 +108,10 @@ function Dashboard() {
     retry: false,
   });
   useEffect(() => {
+    if (new URLSearchParams(location.search).has("plan")) {
+      select("Worlds");
+      setOpen(false);
+    }
     if (new URLSearchParams(location.search).has("comms")) {
       select("Comms");
       setOpen(false);
