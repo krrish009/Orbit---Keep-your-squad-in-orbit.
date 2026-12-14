@@ -1,3 +1,4 @@
+import { Recap } from "./recap";
 import { Sheet, Answer } from "@orbit/shared-types";
 import { useAI, ai } from "../ai";
 import { Planner } from "./planner";
@@ -49,6 +50,9 @@ export function Workbench({
       {error && <p role="alert">{error}</p>}
       {props && <Planner {...props} />}
       {props && <Board {...props} />}
+      {props && (
+        <Recap initial={props.data.sheet.notes.map((n) => n.text).join("\n")} />
+      )}
     </div>
   );
 }

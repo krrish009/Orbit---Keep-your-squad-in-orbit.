@@ -1,3 +1,4 @@
+import { Recap } from "../work/recap";
 import {
   useState,
   useEffect,
@@ -247,6 +248,9 @@ export function Copilot({
       {answer && (
         <div className="ai-output" aria-live="polite">
           {answer.text}
+          {["Call notes", "Catch me up"].includes(task) && (
+            <Recap initial={answer.text} />
+          )}
           {target?.insert && (
             <button
               disabled={answer.text.length > 4000}
