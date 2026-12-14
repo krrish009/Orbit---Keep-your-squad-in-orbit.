@@ -89,7 +89,7 @@ export function define(
     validateMove: (s, actor, m) => options(s, actor).includes(m),
     applyMove(s, actor, m) {
       if (!options(s, actor).includes(m)) throw Error("Illegal move");
-      const next = structuredClone(s);
+      const next: Position = structuredClone(s);
       next.notice = "";
       next.last = m;
       play(next, m);
