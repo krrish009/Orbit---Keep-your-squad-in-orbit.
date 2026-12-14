@@ -87,3 +87,30 @@ test("reject cross-origin submissions, OTP replay and old refresh cookies", asyn
   await request.post("/api/auth/logout", { headers, data: {} });
   expect((await me()).status()).toBe(401);
 });
+
+test("planet rotates, pauses and respects reduced motion", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/");
+  const surface = page.locator(".hero canvas");
+  const sample = () =>
+    surface.evaluate((el: HTMLCanvasElement) =>
+      Array.from(el.getContext("2d")!.getImageData(128, 192, 128, 1).data),
+    );
+  await expect.poll(async () => (await sample()).some(Boolean)).toBe(true);
+  const start = await sample();
+  await expect.poll(sample).not.toEqual(start);
+  await page.getByLabel("Pause animation").click();
+  const resume = page.getByLabel("Resume animation");
+  await expect(resume).toBeVisible();
+  const paused = await sample();
+  await page.waitForTimeout(250);
+  expect(await sample()).toEqual(paused);
+  await resume.click();
+  await expect.poll(sample).not.toEqual(paused);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(page.getByLabel("Pause animation")).toBeHidden();
+  await page.waitForTimeout(100);
+  const still = await sample();
+  await page.waitForTimeout(250);
+  expect(await sample()).toEqual(still);
+});

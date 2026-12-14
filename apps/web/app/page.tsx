@@ -9,6 +9,8 @@ import {
 } from "@tanstack/react-query";
 import {
   Aperture,
+  Pause,
+  Play,
   AudioLines,
   Gamepad2,
   Globe2,
@@ -23,7 +25,7 @@ import {
   ArrowUpRight,
   UserRound,
 } from "lucide-react";
-import { motion, MotionConfig } from "framer-motion";
+import { MotionConfig } from "framer-motion";
 import { Panel, Rail, Stat, Status } from "@orbit/ui";
 import { Session, type Login } from "@orbit/shared-types";
 import { Access, request } from "./access";
@@ -40,6 +42,7 @@ import "./dashboard.css";
 import "./mobile.css";
 import "./calls/calls.css";
 import "./arena/arena.css";
+import "./polish.css";
 
 const sections = [
   {
@@ -105,7 +108,7 @@ function Dashboard() {
   }
   const [loading, load] = useState(true);
   const [error, setError] = useState("");
-  const { mode, lite, change } = usePreferences();
+  const { mode, lite, paused, change } = usePreferences();
   const health = useQuery({
     queryKey: ["health"],
     queryFn: async () => {
@@ -167,6 +170,7 @@ function Dashboard() {
         data-comms={selected === "Comms" && !!session}
         data-mode={mode}
         data-lite={lite}
+        data-paused={paused}
         data-safe={!!session && safe}
       >
         <Assistant token={session?.token ?? ""} rooms={live.inbox?.rooms ?? []}>
@@ -278,12 +282,7 @@ function Dashboard() {
                     <div className="center">
                       <Panel className="hero brackets">
                         <OrbitMap />
-                        <motion.div
-                          className="copy"
-                          key={active.name}
-                          initial={{ opacity: 0, y: 8 }}
-                          animate={{ opacity: 1, y: 0 }}
-                        >
+                        <div className="copy" key={active.name}>
                           <div className="eyebrow">
                             <Aperture size={16} />{" "}
                             {active.name === "Worlds"
@@ -305,11 +304,10 @@ function Dashboard() {
                               active.name
                             ) : (
                               <>
-                                Keep your
-                                <br />
-                                squad in
-                                <br />
-                                <em>orbit.</em>
+                                <span>Keep your</span> <span>squad in</span>{" "}
+                                <span>
+                                  <em>orbit.</em>
+                                </span>
                               </>
                             )}
                           </h1>
@@ -324,16 +322,34 @@ function Dashboard() {
                               ← Back to home
                             </button>
                           )}
-                        </motion.div>
+                        </div>
                         <div className="telemetry">
                           <small>SYS / 0{active.phase}</small>
                           <span />
                           <small>ORBIT &nbsp; // &nbsp; 01</small>
+                          {!lite && (
+                            <button
+                              className="motion-control"
+                              aria-label={
+                                paused ? "Resume animation" : "Pause animation"
+                              }
+                              title={
+                                paused ? "Resume animation" : "Pause animation"
+                              }
+                              onClick={() => change({ paused: !paused })}
+                            >
+                              {paused ? (
+                                <Play size={13} />
+                              ) : (
+                                <Pause size={13} />
+                              )}
+                            </button>
+                          )}
                         </div>
                       </Panel>
                       <div className="section-title">
                         <h3>Explore Orbit</h3>
-                        <small>Roadmap</small>
+                        <small>Quick launch</small>
                       </div>
                       <div className="cards">
                         {sections

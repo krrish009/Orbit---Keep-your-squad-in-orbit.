@@ -1,0 +1,378 @@
+.shell {
+  --edge: color-mix(in srgb, var(--a) 42%, var(--line));
+  --nebula: color-mix(in srgb, var(--v) 13%, transparent);
+  --ease: cubic-bezier(0.18, 0.77, 0.24, 1);
+  background:
+    radial-gradient(
+      ellipse at 14% 24%,
+      color-mix(in srgb, var(--a) 5%, transparent),
+      transparent 44%
+    ),
+    radial-gradient(ellipse at 77% 42%, var(--nebula), transparent 62%),
+    var(--bg);
+}
+.shell ::selection {
+  background: var(--a);
+  color: #07111d;
+}
+.shell :is(button, input, textarea, select, .glass) {
+  transition:
+    border-color 0.22s,
+    background-color 0.22s,
+    color 0.22s,
+    box-shadow 0.25s;
+}
+.shell :is(input, textarea, select):focus-visible {
+  outline: 2px solid var(--a);
+  outline-offset: 2px;
+  box-shadow: 0 0 22px color-mix(in srgb, var(--a) 13%, transparent);
+}
+.shell header {
+  border-image: linear-gradient(
+      90deg,
+      var(--edge),
+      var(--line) 32%,
+      var(--line) 73%,
+      var(--v)
+    )
+    1;
+}
+.shell .logo svg {
+  filter: drop-shadow(0 0 9px color-mix(in srgb, var(--a) 38%, transparent));
+}
+.shell .tools > button:hover {
+  color: var(--a);
+}
+.shell nav button {
+  position: relative;
+}
+.shell nav button[aria-pressed="true"] {
+  background: linear-gradient(
+    130deg,
+    color-mix(in srgb, var(--a) 18%, transparent),
+    #ffffff03
+  );
+  border-color: var(--edge);
+  box-shadow:
+    inset 0 1px #ffffff18,
+    0 5px 22px #0002;
+}
+.shell nav button:hover {
+  color: var(--a);
+  background-color: #ffffff09;
+}
+.shell .hero {
+  background:
+    radial-gradient(
+      ellipse at 72% 50%,
+      color-mix(in srgb, var(--v) 20%, transparent),
+      transparent 58%
+    ),
+    linear-gradient(118deg, #10172966, #10102455);
+  box-shadow:
+    inset 0 1px 0 #ffffff12,
+    0 15px 55px #0003;
+}
+.hero .copy:before {
+  opacity: 0.66;
+}
+.map {
+  aspect-ratio: 600/520;
+  pointer-events: none;
+  isolation: isolate;
+}
+.shell .map > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.shell[data-lite="true"] .map > canvas {
+  display: none;
+}
+.map > canvas {
+  position: absolute;
+  width: 44.66667%;
+  height: auto;
+  left: 50%;
+  top: 50%;
+  border-radius: 50%;
+  transform: translate(-50%, -50%) rotate(-24deg);
+  mask-image: radial-gradient(closest-side, #000 78%, #0007 99%, transparent);
+}
+.shell .welcome .map {
+  position: relative;
+  height: auto;
+  max-height: none;
+  width: min(95%, 420px, 40vh);
+}
+.copy h1 > span {
+  display: block;
+}
+.copy em {
+  background: linear-gradient(
+    105deg,
+    var(--a) 14%,
+    #c1faff 42%,
+    #ad9bff 61%,
+    var(--a) 88%
+  );
+  background-size: 250% 100%;
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+}
+.motion-control {
+  display: grid;
+  place-items: center;
+  width: 31px;
+  height: 31px;
+  border: 1px solid var(--line);
+  color: var(--a);
+  border-radius: 50%;
+  background: #0b102588;
+}
+.motion-control:hover {
+  border-color: var(--a);
+}
+.shell .card {
+  background:
+    radial-gradient(
+      ellipse at 0 0,
+      color-mix(in srgb, var(--t) 13%, transparent),
+      transparent 75%
+    ),
+    linear-gradient(120deg, #ffffff06, #ffffff02);
+  box-shadow: inset 0 1px #ffffff0b;
+}
+.shell .card:is(:hover, [aria-pressed="true"]) {
+  border-color: var(--t);
+  box-shadow:
+    0 10px 32px color-mix(in srgb, var(--t) 9%, transparent),
+    inset 0 1px #ffffff26;
+  color: var(--t);
+}
+.card svg:first-child {
+  filter: drop-shadow(0 0 10px color-mix(in srgb, var(--t) 42%, transparent));
+}
+.shell
+  :is(
+    .account,
+    .threads,
+    .call-hub > .glass,
+    .arena.glass,
+    .copilot.glass,
+    .bench details
+  ) {
+  background-image:
+    linear-gradient(130deg, #ffffff07, transparent 36%),
+    radial-gradient(ellipse at 100% 0%, var(--nebula), transparent 65%);
+  box-shadow:
+    inset 0 1px #ffffff10,
+    0 12px 38px #02051436;
+}
+.shell :is(.primary, .arena button.play, .comms button.accent) {
+  background-image: linear-gradient(
+    110deg,
+    #ffffff30,
+    transparent 40%,
+    #927bff40
+  );
+  box-shadow:
+    0 6px 24px color-mix(in srgb, var(--a) 12%, transparent),
+    inset 0 1px #fff6;
+}
+.shell .own .bubble {
+  background: linear-gradient(
+    130deg,
+    color-mix(in srgb, var(--a) 15%, var(--bg)),
+    color-mix(in srgb, var(--v) 18%, var(--bg))
+  );
+}
+.shell
+  :is(
+    .room[aria-pressed="true"],
+    .tasks button[aria-pressed="true"],
+    .call-controls button[aria-pressed="true"]:not(.hangup),
+    .worlds .cluster button[aria-pressed="true"]
+  ) {
+  border-color: var(--edge);
+  box-shadow: inset 0 0 20px color-mix(in srgb, var(--a) 7%, transparent);
+}
+.shell :is(.studio-panel, .ai-dialog, .preferences, .incoming) {
+  box-shadow:
+    0 22px 75px #0009,
+    inset 0 1px #ffffff13;
+  border-color: var(--edge);
+}
+.shell :is(.match-row, .call-row, .person) {
+  border-color: var(--line);
+}
+.shell
+  :is(
+    .tasks button,
+    .match-row,
+    .bench button,
+    .call-hub button,
+    .arena-picker button
+  ):enabled:hover {
+  border-color: var(--edge);
+  background-color: #ffffff0a;
+}
+.shell
+  :is(.arena-head, .section-title, .call-hub, .account, .copilot)
+  :is(h2, h3) {
+  text-wrap: balance;
+}
+@keyframes rise-copy {
+  from {
+    opacity: 0;
+    transform: translateY(0.44em);
+    filter: blur(5px);
+  }
+}
+@keyframes enter-panel {
+  from {
+    opacity: 0;
+    translate: 0 7px;
+  }
+}
+@keyframes aurora {
+  to {
+    background-position: 166.667% 0;
+  }
+}
+@keyframes spin-around {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes drift {
+  to {
+    stroke-dashoffset: -112;
+  }
+}
+@keyframes radiance {
+  to {
+    opacity: 0.62;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .shell[data-lite="false"][data-paused="false"] {
+    & .copy :is(.eyebrow, h1 > span, h1:not(:has(span)), p, .back),
+    &
+      :is(.threadhead, .arena-head, .account, .call-hub, .copilot, .bench)
+      :is(h2, h3) {
+      animation: rise-copy 0.65s var(--ease) backwards;
+    }
+    & .copy h1 > span:nth-child(1) {
+      animation-delay: 75ms;
+    }
+    & .copy h1 > span:nth-child(2) {
+      animation-delay: 155ms;
+    }
+    & .copy h1 > span:nth-child(3) {
+      animation-delay: 235ms;
+    }
+    & .copy p {
+      animation-delay: 330ms;
+    }
+    & .copy em {
+      animation: aurora 7s linear infinite;
+    }
+    &
+      :is(
+        .card,
+        .account,
+        .preferences,
+        .arena.glass,
+        .threads,
+        .call-hub,
+        .copilot,
+        .station,
+        .bench,
+        .studio-panel,
+        .ai-dialog[open]
+      ) {
+      animation: enter-panel 0.42s var(--ease) backwards;
+    }
+    & .card:nth-child(2) {
+      animation-delay: 0.08s;
+    }
+    & .card:nth-child(3) {
+      animation-delay: 0.16s;
+    }
+    &
+      :is(
+        .card,
+        .arena-picker button,
+        nav button svg,
+        .card svg:nth-child(2),
+        .logo svg
+      ) {
+      transition:
+        transform 0.32s var(--ease),
+        color 0.22s,
+        border-color 0.22s,
+        box-shadow 0.22s;
+    }
+    & .logo:hover svg {
+      transform: rotate(50deg);
+    }
+    & nav button:hover svg {
+      transform: scale(1.12);
+    }
+    & .card:hover svg:nth-child(2) {
+      transform: translate(3px, -3px);
+    }
+  }
+  .shell[data-lite="false"] .moons {
+    transform-origin: 0 0;
+    animation: spin-around 56s linear infinite;
+  }
+  .shell[data-lite="false"] .orbit-track {
+    animation: drift 20s linear infinite;
+  }
+  .shell[data-lite="false"] .aura {
+    animation: radiance 4s ease-in-out infinite alternate;
+  }
+  .shell[data-paused="true"] :is(.moons, .orbit-track, .aura),
+  .shell[data-paused="true"] .brackets:before,
+  .shell[data-paused="true"] .brackets:after {
+    animation-play-state: paused;
+  }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .shell[data-lite="false"][data-paused="false"]
+    :is(.card, .arena-picker button):enabled:hover {
+    transform: translateY(-3px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .motion-control {
+    display: none;
+  }
+}
+@media (max-width: 680px) {
+  .shell .telemetry {
+    gap: 8px;
+    bottom: 10px;
+  }
+  .shell .telemetry small {
+    font-size: 9px;
+  }
+  .shell .map {
+    width: 75%;
+    right: -14%;
+    top: 51%;
+  }
+  .shell .copy h1 {
+    font-size: clamp(27px, 7.8vw, 46px);
+  }
+  .shell .hero .copy {
+    padding-left: 5%;
+  }
+  .shell .copy .preview {
+    max-width: 49%;
+  }
+}
