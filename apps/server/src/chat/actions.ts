@@ -1,3 +1,4 @@
+import { vector } from "../ai/memory";
 import type { Action } from "@orbit/shared-types";
 import { Rejected, type Context } from "./gateway";
 import { writable } from "./rooms";
@@ -22,9 +23,9 @@ export async function change(
       if (m.sender_id !== user)
         throw new Rejected("Only the sender can change a message.");
       if (a.op === "edit")
-        await tx`update messages set payload=jsonb_set(payload,'{text}',to_jsonb(${a.body}::text)),edited_at=now() where id=${a.message}`;
+        await tx`update messages set payload=jsonb_set(payload,'{text}',to_jsonb(${a.body}::text)),embedding=${vector(a.body)}::vector,edited_at=now() where id=${a.message}`;
       else {
-        await tx`update messages set payload='{"text":""}',reply_id=null,deleted_at=now() where id=${a.message}`;
+        await tx`update messages set payload='{"text":""}',reply_id=null,embedding=null,deleted_at=now() where id=${a.message}`;
         await tx`delete from message_reactions where message_id=${a.message}`;
       }
     }

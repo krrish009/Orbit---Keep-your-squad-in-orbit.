@@ -1,3 +1,4 @@
+import { vector } from "../ai/memory";
 import { History, Media, type Pending } from "@orbit/shared-types";
 import { Rejected, type Context } from "./gateway";
 import { audience, writable } from "./rooms";
@@ -30,8 +31,8 @@ export async function send(ctx: Context, a: Pending) {
       file = Media.parse(upload.metadata);
     }
     const [message] =
-      await tx`insert into messages(conversation_id,sender_id,type,payload,client_msg_id,reply_id)
- values(${a.room},${user},${file ? "file" : "text"},${JSON.stringify({ text: a.body, file })}::jsonb,${a.client},${a.reply ?? null}) returning id`;
+      await tx`insert into messages(conversation_id,sender_id,type,payload,client_msg_id,reply_id,embedding)
+ values(${a.room},${user},${file ? "file" : "text"},${JSON.stringify({ text: a.body, file })}::jsonb,${a.client},${a.reply ?? null},${a.body ? vector(a.body) : null}::vector) returning id`;
     if (file)
       await tx`insert into attachments(id,message_id,object_key,mime,bytes) values(${file.id},${message.id},${file.id},${file.mime},${file.bytes})`;
     return true;
