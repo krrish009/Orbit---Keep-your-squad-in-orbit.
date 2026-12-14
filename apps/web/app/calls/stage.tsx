@@ -1,3 +1,4 @@
+import { Subtitles } from "../ai/captions";
 import { Arena } from "../arena";
 import { useArena } from "../arena/session";
 import { Gamepad2 } from "lucide-react";
@@ -85,6 +86,7 @@ export default function Stage({
           <Gamepad2 />
           {arena.panel ? "Close" : "Arena"}
         </button>
+        {room && <Subtitles room={room} pass={pass} />}
         {active?.answered && <Clock start={active.answered} />}
       </div>
       {room ? (

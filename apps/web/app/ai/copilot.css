@@ -78,3 +78,37 @@
     width: 100%;
   }
 }
+.subtitle-strip {
+  position: absolute;
+  bottom: 105px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(90%, 680px);
+  padding: 8px 14px;
+  text-align: center;
+  background: #070910e6;
+  z-index: 4;
+  border-radius: 14px;
+  font-size: 13px;
+  max-height: 28vh;
+  overflow: auto;
+}
+.subtitle-strip strong {
+  color: var(--warn);
+}
+.subtitle-strip p {
+  white-space: normal;
+  color: white;
+}
+.call-stage .ai-dialog button {
+  margin: 5px;
+}
+@media (max-width: 700px) {
+  .call-top {
+    flex-wrap: wrap;
+  }
+  .call-top > div:first-child {
+    flex: 1;
+    min-width: 86px;
+  }
+}
