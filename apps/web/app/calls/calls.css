@@ -514,3 +514,191 @@ main[data-calls="true"] .account {
     gap: 4px;
   }
 }
+.call-stage[data-mode="Chill"] {
+  --a: #62ebdc;
+  --bg: #092028;
+  --tile: #105057;
+}
+.call-stage[data-mode="Party"] {
+  --a: #ff89cc;
+  --bg: #250b2b;
+  --tile: #86246d;
+}
+.call-stage[data-mode="Study"] {
+  --a: #ffcb84;
+  --bg: #191916;
+  --tile: #584225;
+}
+.call-stage[data-mode="Late Night"] {
+  --a: #a9aeff;
+  --bg: #04061b;
+  --tile: #212562;
+}
+.call-stage[data-mode] .participant {
+  background: radial-gradient(
+    ellipse at top,
+    var(--tile, #373465),
+    var(--bg) 86%
+  );
+}
+.call-top {
+  gap: 12px;
+  flex-wrap: wrap;
+  flex-shrink: 0;
+}
+.call-top > div:first-child {
+  flex: 1;
+  min-width: 84px;
+}
+.call-top > div:first-child b {
+  display: block;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.studio-panel[hidden] {
+  display: none;
+}
+.studio-panel {
+  position: absolute;
+  right: max(14px, 4vw);
+  top: 80px;
+  z-index: 14;
+  width: min(352px, calc(100vw - 28px));
+  max-height: calc(100dvh - 166px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  display: grid;
+  gap: 12px;
+  padding: 18px;
+  background: color-mix(in srgb, var(--bg) 95%, var(--a));
+  color: white;
+  box-shadow: 0 20px 80px #0009;
+  border: 1px solid color-mix(in srgb, var(--a) 38%, transparent);
+  border-radius: 20px;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.studio-title,
+.studio-panel label,
+.cue-row,
+.call-stage .vote {
+  display: flex;
+  gap: 8px;
+  justify-content: space-between;
+  align-items: center;
+}
+.studio-panel h3,
+.studio-panel h4,
+.studio-panel p {
+  margin: 0;
+}
+.studio-panel h4 {
+  border-top: 1px solid var(--line);
+  padding-top: 15px;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  font: 600 12px var(--mono);
+  color: var(--a);
+}
+.studio-panel form,
+.studio-panel form label {
+  display: grid;
+  gap: 10px;
+}
+.studio-panel input:not([type="checkbox"]),
+.studio-panel select {
+  background: #101325;
+  color: white;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  min-width: 0;
+}
+.studio-panel label:has(input[type="checkbox"]) {
+  justify-content: flex-start;
+  accent-color: var(--a);
+}
+.studio-panel .vote b {
+  font-size: 15px;
+}
+.cue-row button {
+  flex: auto;
+  text-transform: capitalize;
+}
+.call-stage svg.ink,
+.ink-tools {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  touch-action: none;
+  cursor: crosshair;
+}
+.ink-tools {
+  display: flex;
+  gap: 3px;
+  top: auto;
+  bottom: 44px;
+  transform: translateX(-50%);
+  background: #090c1def;
+  border-radius: 12px;
+  z-index: 2;
+}
+.ink-tools button {
+  padding: 7px;
+}
+.throwable {
+  position: fixed;
+  pointer-events: none;
+  z-index: 200;
+  top: 42%;
+  left: 50%;
+  white-space: nowrap;
+  font-size: clamp(36px, 9vw, 110px);
+  animation: toss 0.82s both;
+}
+@keyframes toss {
+  from {
+    transform: translate(-90%, 45vh) rotate(-45deg) scale(0.3);
+  }
+  65% {
+    transform: translate(-50%, -30%) scale(1.4);
+  }
+  to {
+    transform: translate(-50%, 0) scale(1.7, 0.75);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .throwable {
+    animation-name: fade-cue;
+    transform: translateX(-50%);
+  }
+}
+@keyframes fade-cue {
+  to {
+    opacity: 0;
+  }
+}
+@media (max-width: 700px) {
+  .call-top {
+    gap: 5px;
+  }
+  .call-top > button {
+    padding: 7px;
+    font-size: 12px;
+  }
+  .call-top > div:first-child {
+    flex-basis: 65%;
+  }
+  .call-top time {
+    font-size: 12px;
+  }
+  .studio-panel {
+    top: 60px;
+  }
+  .ink-tools {
+    bottom: 39px;
+  }
+}
