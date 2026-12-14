@@ -90,3 +90,22 @@ export const Studio = z.object({
     .nullable(),
 });
 export type StudioInput = z.infer<typeof StudioAction>;
+const unit = z.number().min(0).max(1);
+export const Mark = z.object({
+  screen: z.string().max(128),
+  tool: z.enum(["laser", "draw", "clear"]),
+  x: unit,
+  y: unit,
+  x0: unit,
+  y0: unit,
+});
+export const Effect = z.discriminatedUnion("kind", [
+  z.object({
+    kind: z.literal("throw"),
+    object: z.enum(["tomato", "confetti"]),
+  }),
+  z.object({
+    kind: z.literal("sound"),
+    sound: z.enum(["pop", "whoosh", "applause"]),
+  }),
+]);

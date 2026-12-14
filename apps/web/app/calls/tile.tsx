@@ -1,3 +1,4 @@
+import { Ink } from "./ink";
 import { useEffect, useRef, useState } from "react";
 import { Track, type Participant } from "livekit-client";
 import { Hand, MicOff, PictureInPicture2, Pin, Signal } from "lucide-react";
@@ -17,6 +18,7 @@ export function Sound({ participant }: { participant: Participant }) {
   ) : null;
 }
 type TileProps = {
+  room: import("livekit-client").Room;
   participant: Participant;
   screen: boolean;
   hand: boolean;
@@ -26,6 +28,7 @@ type TileProps = {
   warn: (message: string) => void;
 };
 export function Tile({
+  room,
   participant: p,
   screen,
   hand,
@@ -95,6 +98,7 @@ export function Tile({
           {avatar || name.slice(0, 1)}
         </div>
       )}
+      {screen && track && <Ink room={room} screen={p.identity} video={video} />}
       <div className="quality" title={p.connectionQuality}>
         <Signal size={15} />
         {p.connectionQuality}

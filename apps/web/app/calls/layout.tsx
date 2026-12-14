@@ -65,6 +65,7 @@ export function Layouts({
       >
         {tiles.map(({ p, key, screen }) => (
           <Tile
+            room={room}
             key={key}
             participant={p}
             screen={screen}
