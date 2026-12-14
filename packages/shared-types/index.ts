@@ -28,3 +28,4 @@ export type User = z.infer<typeof Profile>;
 export * from "./comms";
 export * from "./calls";
 export * from "./arena";
+export * from "./ai";
