@@ -99,6 +99,15 @@ test("planet rotates, pauses and respects reduced motion", async ({ page }) => {
   await expect.poll(async () => (await sample()).some(Boolean)).toBe(true);
   const start = await sample();
   await expect.poll(sample).not.toEqual(start);
+  const box = (await surface.boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  const center = await sample();
+  await page.mouse.move(box.x + box.width * 0.68, box.y + box.height / 2);
+  await expect.poll(sample).not.toEqual(center);
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await expect.poll(sample).toEqual(center);
+  await page.mouse.move(0, 0);
+  await expect.poll(sample).not.toEqual(center);
   await page.getByLabel("Pause animation").click();
   const resume = page.getByLabel("Resume animation");
   await expect(resume).toBeVisible();

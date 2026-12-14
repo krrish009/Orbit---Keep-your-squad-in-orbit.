@@ -61,19 +61,28 @@ export function createAtmosphere(canvas: HTMLCanvasElement) {
     }
   }
   let frame = 0,
-    elapsed = 0,
+    rotation = 0,
+    target = 0,
+    steering = false,
     last = 0,
     visible = false,
     running = false;
   function draw(now: number) {
     frame = requestAnimationFrame(draw);
     if (last && now - last < 1000 / 30 - 1) return;
-    if (last) elapsed += Math.min(100, now - last);
+    const dt = last ? Math.min(100, now - last) : 0;
+    if (!steering) target += dt / 27000;
+    const gap = target - rotation;
+    if (steering && gap === 0) {
+      last = now;
+      return;
+    }
+    rotation += Math.abs(gap) < 0.0004 ? gap : gap * (1 - Math.exp(-dt / 62));
     last = now;
     paint();
   }
   function paint() {
-    const offset = Math.floor((elapsed * width) / 27000);
+    const offset = Math.round(rotation * width);
     for (let i = 0; i < pixels.length; i++) {
       const sample = lookup[i];
       if (sample >= 0)
@@ -98,7 +107,18 @@ export function createAtmosphere(canvas: HTMLCanvasElement) {
   return {
     setRunning(value: boolean) {
       running = value;
+      if (!running) steering = false;
       sync();
+    },
+    steer(turns: number | null) {
+      if (!running) return;
+      if (turns === null) {
+        steering = false;
+        return;
+      }
+      if (!steering) target = rotation;
+      steering = true;
+      target += turns;
     },
     dispose() {
       cancelAnimationFrame(frame);

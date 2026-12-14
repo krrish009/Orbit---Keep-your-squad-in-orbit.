@@ -376,3 +376,22 @@
     max-width: 49%;
   }
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  .shell[data-lite="false"][data-paused="false"] {
+    & .map > canvas {
+      pointer-events: auto;
+      touch-action: pan-y pinch-zoom;
+      cursor: grab;
+    }
+    & .map > canvas:active {
+      cursor: grabbing;
+    }
+    & .hero .copy {
+      pointer-events: none;
+    }
+    & .hero .copy button {
+      pointer-events: auto;
+    }
+  }
+}

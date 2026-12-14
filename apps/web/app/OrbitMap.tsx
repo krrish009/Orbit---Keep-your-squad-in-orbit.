@@ -4,6 +4,7 @@ import { createAtmosphere } from "./atmosphere";
 
 export function OrbitMap() {
   const surface = useRef<HTMLCanvasElement>(null);
+  const pointer = useRef<{ id: number; x: number; y: number } | null>(null);
   const lite = usePreferences((s) => s.lite),
     paused = usePreferences((s) => s.paused);
   const renderer = useRef<ReturnType<typeof createAtmosphere>>(undefined);
@@ -24,6 +25,11 @@ export function OrbitMap() {
     reduced.addEventListener("change", update);
     return () => reduced.removeEventListener("change", update);
   }, [lite, paused]);
+  function release(id: number) {
+    if (pointer.current?.id !== id) return;
+    pointer.current = null;
+    renderer.current?.steer(null);
+  }
   return (
     <div className="map" aria-hidden="true">
       <svg viewBox="0 0 600 520" aria-hidden="true">
@@ -79,7 +85,39 @@ export function OrbitMap() {
           />
         </g>
       </svg>
-      <canvas ref={surface} width={384} height={384} />
+      <canvas
+        ref={surface}
+        width={384}
+        height={384}
+        onPointerEnter={(e) => {
+          if (!e.isPrimary) return;
+          pointer.current = { id: e.pointerId, x: e.clientX, y: e.clientY };
+          renderer.current?.steer(0);
+        }}
+        onPointerDown={(e) => {
+          if (e.isPrimary && e.button === 0)
+            e.currentTarget.setPointerCapture(e.pointerId);
+        }}
+        onPointerMove={(e) => {
+          const prev = pointer.current;
+          if (!prev || prev.id !== e.pointerId) return;
+          // Project the gesture onto the equator, tilted 24 degrees in CSS.
+          const angle = (24 * Math.PI) / 180;
+          const distance =
+            (e.clientX - prev.x) * Math.cos(angle) -
+            (e.clientY - prev.y) * Math.sin(angle);
+          renderer.current?.steer(
+            distance / (Math.PI * e.currentTarget.clientWidth),
+          );
+          prev.x = e.clientX;
+          prev.y = e.clientY;
+        }}
+        onPointerLeave={(e) => release(e.pointerId)}
+        onPointerCancel={(e) => release(e.pointerId)}
+        onPointerUp={(e) => {
+          if (e.pointerType !== "mouse") release(e.pointerId);
+        }}
+      />
       <svg viewBox="0 0 600 520">
         <g transform="translate(300 260) rotate(-24)">
           <circle r="134" fill="none" stroke="url(#ice)" strokeWidth="1.4" />
