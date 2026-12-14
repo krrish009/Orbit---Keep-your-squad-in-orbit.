@@ -27,6 +27,7 @@ export function useLive(login: Login | null, visible: boolean) {
   const [error, warn] = useState("");
   const [connected, setConnected] = useState(false);
   const [typing, setTyping] = useState<Record<string, number>>({});
+  const [gamesRevision, refreshGames] = useState(0);
   const [callRevision, refreshCalls] = useState(0);
   const [revision, bump] = useState(0);
   const [queue, setQueue] = useState<Pending[]>([]);
@@ -113,6 +114,10 @@ export function useLive(login: Login | null, visible: boolean) {
       const result = Notify.safeParse(raw);
       if (!result.success) return;
       const { event, user, room } = result.data;
+      if (event.startsWith("game:")) {
+        refreshGames((n) => n + 1);
+        return;
+      }
       if (event.startsWith("call:")) {
         refreshCalls((n) => n + 1);
         return;
@@ -298,6 +303,7 @@ export function useLive(login: Login | null, visible: boolean) {
   return {
     inbox,
     request,
+    gamesRevision,
     callRevision,
     current,
     setAtEnd,

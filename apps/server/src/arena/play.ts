@@ -86,9 +86,10 @@ export async function play(ctx: Context, a: Input, ids: string[]) {
         await log("bot", m);
       }
     }
-    if (s.reason || s.position?.reason) await finish(tx, s);
+    const complete = !!(s.reason || s.position?.reason);
+    if (complete) await finish(tx, s);
     s.updated = Date.now();
-    await tx`update game_sessions set updated_at=now(),revision=${s.seq},state=${JSON.stringify(s)}::jsonb,finished_at=case when ${s.status === "finished"} then now() end where id=${s.id}`;
+    await tx`update game_sessions set updated_at=now(),revision=${s.seq},state=${JSON.stringify(s)}::jsonb,finished_at=case when ${complete} then now() end where id=${s.id}`;
     return { s, changed: true };
   });
   const { s, changed } = result;
