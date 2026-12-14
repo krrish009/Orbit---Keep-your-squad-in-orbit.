@@ -1,3 +1,4 @@
+import { useInterpreter } from "./interpret";
 import { useEffect, useRef, useState } from "react";
 import { Captions, Settings, type Admission } from "@orbit/shared-types";
 import { Track, type Room } from "livekit-client";
@@ -17,6 +18,7 @@ export function Subtitles({ pass, room }: { pass: Admission; room: Room }) {
   const [error, warn] = useState(""),
     [busy, wait] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
+  const interpreter = useInterpreter(pass.room, data.lines);
   const mic = room.localParticipant;
   const track = mic.isMicrophoneEnabled
     ? mic.getTrackPublication(Track.Source.Microphone)?.track?.mediaStreamTrack
@@ -110,13 +112,20 @@ export function Subtitles({ pass, room }: { pass: Admission; room: Room }) {
       >
         <CC />
       </button>
-      {(on || data.listening.length > 0 || expanded) && (
+      {(on || data.listening.length > 0 || expanded || interpreter.lang) && (
         <div className="subtitle-strip" aria-live="polite">
           {(on || data.listening.length > 0) && (
             <strong>
               {on && !track ? "Paused · Microphone muted" : "AI is listening"} ·{" "}
               {data.listening.join(", ") || "You"}
             </strong>
+          )}
+          {interpreter.lang && (
+            <p>
+              {interpreter.lang} ·{" "}
+              {interpreter.subtitle || "Waiting for captions…"}{" "}
+              {interpreter.issue}
+            </p>
           )}
           {(expanded || on) &&
             data.lines.slice(-2).map((line) => (
@@ -132,6 +141,7 @@ export function Subtitles({ pass, room }: { pass: Admission; room: Room }) {
       <dialog ref={dialog} className="ai-dialog">
         <div className="copilot">
           <h3>Captions & notes</h3>
+          {config?.text && interpreter.controls}
           <p>
             Only your own unmuted microphone is sent to Deepgram in five-second
             clips. Your transcript is saved for this conversation. Members can
