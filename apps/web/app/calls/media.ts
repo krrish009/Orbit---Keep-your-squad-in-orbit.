@@ -87,6 +87,7 @@ export function useMedia(pass: Admission, leave: (reason?: string) => void) {
       .on(RoomEvent.TrackUnsubscribed, update)
       .on(RoomEvent.LocalTrackPublished, update)
       .on(RoomEvent.LocalTrackUnpublished, update)
+      .on(RoomEvent.ParticipantPermissionsChanged, update)
       .on(RoomEvent.TrackMuted, update)
       .on(RoomEvent.TrackUnmuted, update)
       .on(RoomEvent.ActiveSpeakersChanged, update)
@@ -114,7 +115,7 @@ export function useMedia(pass: Admission, leave: (reason?: string) => void) {
         setRoom(session);
         setStatus("Connected");
         try {
-          await self.setMicrophoneEnabled(true);
+          if (pass.speaker) await self.setMicrophoneEnabled(true);
         } catch {
           if (alive) warn("Microphone unavailable. You can still listen.");
         }

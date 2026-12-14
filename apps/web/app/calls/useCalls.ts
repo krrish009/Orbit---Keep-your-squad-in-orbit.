@@ -103,6 +103,8 @@ export function useCalls(live: Live, user?: string) {
     }
   }
   return {
+    request,
+    callRevision,
     history,
     pass,
     active,

@@ -17,7 +17,7 @@ const Stage = dynamic(() => import("./stage"), {
   loading: () => <div className="loading">Preparing media…</div>,
 });
 export const CallContext = createContext<Calls | null>(null);
-export function Dial({ room }: { room: Room }) {
+export function Dial({ room, stage = false }: { room: Room; stage?: boolean }) {
   const calls = useContext(CallContext);
   if (!calls || room.members.length < 2) return null;
   const current = calls.history.find((c) => c.room === room.id && !c.ended);
@@ -49,6 +49,16 @@ export function Dial({ room }: { room: Room }) {
           >
             <Video />
           </button>
+          {stage && (
+            <button
+              aria-label={"Host stage " + room.title}
+              title="Host stage"
+              disabled={calls.busy}
+              onClick={() => void calls.enter({ room: room.id, mode: "stage" })}
+            >
+              <Radio />
+            </button>
+          )}
         </>
       )}
     </div>
@@ -80,8 +90,12 @@ function Ring({
       <h3>{call.caller}</h3>
       {title !== call.caller && <p>{title}</p>}
       <p>
-        Answer with your{" "}
-        {call.mode === "video" ? "microphone and camera" : "microphone"}.
+        {call.mode === "stage" ? "Join as audience." : "Answer with your "}
+        {call.mode === "stage"
+          ? " Your microphone stays off."
+          : call.mode === "video"
+            ? "microphone and camera."
+            : "microphone."}
       </p>
       <div>
         <button
@@ -189,7 +203,7 @@ export function CallHub({
                 {r.kind === "dm" ? "Direct" : r.members.length + " members"}
               </p>
             </div>
-            <Dial room={r} />
+            <Dial room={r} stage />
           </div>
         ))}
         {!list.length && (

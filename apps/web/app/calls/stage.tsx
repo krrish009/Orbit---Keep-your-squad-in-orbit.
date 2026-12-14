@@ -1,3 +1,6 @@
+import { useContext } from "react";
+import { CallContext } from "./index";
+import { StudioTools, useStudio } from "./studio";
 import { Subtitles } from "../ai/captions";
 import { Arena } from "../arena";
 import { useArena } from "../arena/session";
@@ -49,6 +52,7 @@ export default function Stage({
   leave: (reason?: string) => void;
 }) {
   const arena = useArena();
+  const studio = useStudio(pass, useContext(CallContext));
   const media = useMedia(pass, leave);
   const { room, status, low, setLow, hands, warning, warn, signal, act } =
     media;
@@ -63,6 +67,7 @@ export default function Stage({
     <section
       className="call-stage"
       data-gaming={arena.panel}
+      data-mode={studio.data?.mood}
       role="dialog"
       aria-modal="true"
       aria-label="Live call"
@@ -86,6 +91,7 @@ export default function Stage({
           <Gamepad2 />
           {arena.panel ? "Close" : "Arena"}
         </button>
+        {room && <StudioTools room={room} pass={pass} studio={studio} />}
         {room && <Subtitles room={room} pass={pass} />}
         {active?.answered && <Clock start={active.answered} />}
       </div>
@@ -130,6 +136,7 @@ export default function Stage({
         {me && (
           <>
             <button
+              disabled={me.permissions?.canPublish === false}
               title="Microphone"
               aria-label={me.isMicrophoneEnabled ? "Mute" : "Unmute"}
               aria-pressed={me.isMicrophoneEnabled}
@@ -141,7 +148,7 @@ export default function Stage({
             </button>
             <button
               title={low ? "Disable low data to use camera" : "Camera"}
-              disabled={low}
+              disabled={low || me.permissions?.canPublish === false}
               aria-label={me.isCameraEnabled ? "Stop camera" : "Start camera"}
               aria-pressed={me.isCameraEnabled}
               onClick={() =>
@@ -151,6 +158,7 @@ export default function Stage({
               {me.isCameraEnabled ? <Video /> : <VideoOff />}
             </button>
             <button
+              disabled={me.permissions?.canPublish === false}
               title="Screen sharing"
               aria-label={
                 me.isScreenShareEnabled ? "Stop sharing" : "Share screen"
