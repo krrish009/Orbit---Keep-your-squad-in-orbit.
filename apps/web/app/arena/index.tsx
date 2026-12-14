@@ -1,3 +1,4 @@
+import { useAI } from "../ai";
 import { useEffect, useState } from "react";
 import { ArrowLeft, Trophy, Gamepad2 } from "lucide-react";
 import { titles } from "@orbit/shared-types";
@@ -21,6 +22,7 @@ export function Arena({ compact = false }: { compact?: boolean }) {
     create,
     connected,
   } = useArena();
+  const assistant = useAI();
   const [now, tick] = useState(Date.now);
   useEffect(() => {
     if (!m?.reactions.length) return;
@@ -138,6 +140,17 @@ export function Arena({ compact = false }: { compact?: boolean }) {
                   <Prism b={b} />
                 ))}
               <div className="cheers">
+                <button
+                  onClick={() =>
+                    assistant.open({
+                      room: m.room,
+                      game: m.id,
+                      task: "Commentary",
+                    })
+                  }
+                >
+                  Commentary
+                </button>
                 {(["👏", "🔥", "💫", "❤️"] as const).map((icon) => (
                   <button
                     key={icon}

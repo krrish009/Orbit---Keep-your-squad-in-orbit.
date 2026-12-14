@@ -1,3 +1,4 @@
+import { VoiceText } from "../ai";
 import { useState, useEffect, useRef } from "react";
 import { FileDown, Mic, Square, Trash2 } from "lucide-react";
 import { Media, type Item } from "@orbit/shared-types";
@@ -74,6 +75,7 @@ export function Attachment({ file, token }: { file: FileData; token: string }) {
         <>
           <Wave peaks={file.peaks ?? []} />
           <audio controls src={url} />
+          <VoiceText url={url} mime={file.mime} />
         </>
       ) : null}
       <a download={file.name} href={url}>

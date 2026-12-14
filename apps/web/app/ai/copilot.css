@@ -1,0 +1,80 @@
+.ai-dialog {
+  margin: auto;
+  width: min(94vw, 610px);
+  background: var(--bg);
+  color: white;
+  border-radius: 18px;
+  border: 1px solid var(--line);
+  max-height: 90dvh;
+}
+.ai-dialog::backdrop {
+  background: #030511b0;
+  backdrop-filter: blur(6px);
+}
+.close-ai {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  z-index: 2;
+}
+.copilot {
+  padding: clamp(18px, 3vw, 34px);
+  flex: 1;
+  min-width: 0;
+  background: linear-gradient(135deg, #20233c, var(--bg));
+}
+.copilot h2 {
+  overflow-wrap: anywhere;
+}
+.copilot :is(input, select, textarea) {
+  max-width: 100%;
+}
+.copilot :is(label, p, details) {
+  font-size: 13px;
+  margin: 14px 0;
+}
+.copilot .tasks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 22px 0;
+}
+.copilot .tasks button,
+.ai-output button {
+  color: var(--muted);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 8px 12px;
+  font-size: 13px;
+}
+.copilot .tasks button[aria-pressed="true"],
+.ai-output button {
+  color: var(--a);
+  background: #5ee7ff10;
+  border-color: var(--a);
+}
+.ai-output button {
+  display: block;
+  margin-top: 12px;
+}
+.copilot textarea,
+.ai-output {
+  width: 100%;
+  padding: 16px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  border-radius: 12px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  min-height: 90px;
+}
+.ai-output summary {
+  color: var(--a);
+  cursor: pointer;
+}
+@media (max-width: 920px) {
+  main > .copilot {
+    grid-column: 2;
+    width: 100%;
+  }
+}

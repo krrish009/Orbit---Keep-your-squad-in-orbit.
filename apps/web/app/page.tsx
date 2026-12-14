@@ -27,6 +27,7 @@ import { Session, type Login } from "@orbit/shared-types";
 import { Access, request } from "./access";
 import { usePreferences, modes } from "./preferences";
 import { OrbitMap } from "./OrbitMap";
+import { Assistant, Copilot } from "./ai";
 import { ArenaProvider } from "./arena/session";
 import { Arena } from "./arena";
 import { Comms } from "./comms";
@@ -89,7 +90,8 @@ function Dashboard() {
   const unread = live.inbox?.rooms.reduce((n, r) => n + r.unread, 0) ?? 0;
   function navigate(name: string) {
     select(name);
-    if (["Comms", "Calls", "Arena"].includes(name)) setOpen(!session);
+    if (["Comms", "Calls", "Arena", "Copilot"].includes(name))
+      setOpen(!session);
     else if (!session) setOpen(true);
   }
   const [loading, load] = useState(true);
@@ -153,254 +155,266 @@ function Dashboard() {
         data-mode={mode}
         data-lite={lite}
       >
-        <ArenaProvider
-          live={live}
-          user={user?.id ?? ""}
-          visible={selected === "Arena" && !!session}
-          callRoom={calls.pass?.room}
-          navigate={() => navigate("Arena")}
-        >
-          <CallContext.Provider value={calls}>
-            <header inert={!!calls.pass}>
-              <button className="logo" onClick={() => select("Home")}>
-                <Orbit size={34} />
-                ORBIT
-              </button>
-              <div className="tools">
-                {unread > 0 && (
-                  <button
-                    className="unread"
-                    aria-label={unread + " unread messages"}
-                    onClick={() => navigate("Comms")}
-                  >
-                    <MessageCircle />
-                    {unread}
-                  </button>
-                )}
-                <Status online={health.data === true}>
-                  {health.data
-                    ? "Gateway online"
-                    : health.isPending
-                      ? "Connecting"
-                      : "Offline"}
-                </Status>
-                <button
-                  aria-label="Display settings"
-                  aria-expanded={settings}
-                  onClick={() => show(!settings)}
-                >
-                  <Settings2 />
+        <Assistant token={session?.token ?? ""} rooms={live.inbox?.rooms ?? []}>
+          <ArenaProvider
+            live={live}
+            user={user?.id ?? ""}
+            visible={selected === "Arena" && !!session}
+            callRoom={calls.pass?.room}
+            navigate={() => navigate("Arena")}
+          >
+            <CallContext.Provider value={calls}>
+              <header inert={!!calls.pass}>
+                <button className="logo" onClick={() => select("Home")}>
+                  <Orbit size={34} />
+                  ORBIT
                 </button>
-                <button
-                  aria-label="Toggle account"
-                  aria-expanded={open}
-                  onClick={() => setOpen(!open)}
-                >
-                  <PanelRight />
-                </button>
-              </div>
-              {settings && (
-                <Panel className="preferences">
-                  <div className="flex items-center justify-between">
-                    <h3>Appearance</h3>
+                <div className="tools">
+                  {unread > 0 && (
                     <button
-                      aria-label="Close settings"
-                      onClick={() => show(false)}
+                      className="unread"
+                      aria-label={unread + " unread messages"}
+                      onClick={() => navigate("Comms")}
                     >
-                      <X />
+                      <MessageCircle />
+                      {unread}
                     </button>
-                  </div>
-                  <label>
-                    Mode
-                    <select
-                      value={mode}
-                      onChange={(e) => change({ mode: e.target.value })}
-                    >
-                      {modes.map((m) => (
-                        <option key={m}>{m}</option>
-                      ))}
-                    </select>
-                  </label>
-                  <label>
-                    <input
-                      type="checkbox"
-                      checked={lite}
-                      onChange={(e) => change({ lite: e.target.checked })}
-                    />{" "}
-                    Lite mode
-                  </label>
-                </Panel>
-              )}
-            </header>
-            <main
-              inert={!!calls.pass}
-              data-calls={selected === "Calls" && !!session}
-            >
-              <Rail items={sections} active={selected} select={navigate} />
-              {selected === "Arena" && session ? (
-                <Arena />
-              ) : selected === "Calls" && session ? (
-                <CallHub
-                  user={session.user.id}
-                  rooms={live.inbox?.rooms ?? []}
-                  calls={calls}
-                  comms={() => navigate("Comms")}
-                />
-              ) : selected === "Comms" && session ? (
-                <Comms live={live} token={session.token} />
-              ) : (
-                <>
-                  <div className="center">
-                    <Panel className="hero brackets">
-                      <OrbitMap />
-                      <motion.div
-                        className="copy"
-                        key={active.name}
-                        initial={{ opacity: 0, y: 8 }}
-                        animate={{ opacity: 1, y: 0 }}
-                      >
-                        <div className="eyebrow">
-                          <Aperture size={16} />{" "}
-                          {active.name === "Arena"
-                            ? "Sign in to play"
-                            : active.name === "Calls"
-                              ? "Sign in to call"
-                              : active.name === "Comms"
-                                ? "Sign in to chat"
-                                : active.phase
-                                  ? "Planned · Phase 0" + active.phase
-                                  : "Mission control"}
-                        </div>
-                        <h1>
-                          {active.phase ? (
-                            active.name
-                          ) : (
-                            <>
-                              Keep your
-                              <br />
-                              squad in
-                              <br />
-                              <em>orbit.</em>
-                            </>
-                          )}
-                        </h1>
-                        <p className={active.phase ? "preview" : ""}>
-                          {active.description}
-                        </p>
-                        {active.phase > 0 && (
-                          <button
-                            className="back"
-                            onClick={() => select("Home")}
-                          >
-                            ← Back to home
-                          </button>
-                        )}
-                      </motion.div>
-                      <div className="telemetry">
-                        <small>SYS / 0{active.phase}</small>
-                        <span />
-                        <small>ORBIT &nbsp; // &nbsp; 01</small>
-                      </div>
-                    </Panel>
-                    <div className="section-title">
-                      <h3>Explore Orbit</h3>
-                      <small>Roadmap</small>
-                    </div>
-                    <div className="cards">
-                      {sections
-                        .slice(1, 4)
-                        .map(({ name, icon: Icon, phase }) => (
-                          <button
-                            key={name}
-                            className="glass card"
-                            aria-pressed={selected === name}
-                            onClick={() => navigate(name)}
-                          >
-                            <Icon />
-                            <ArrowUpRight size={17} />
-                            <h3>{name}</h3>
-                            <small>
-                              {phase <= 3 ? "Available" : "Phase 0" + phase}
-                            </small>
-                          </button>
-                        ))}
-                    </div>
-                  </div>
-                </>
-              )}
-              {(open ||
-                (!session &&
-                  ["Comms", "Calls", "Arena"].includes(selected))) && (
-                <Panel className="account">
-                  {loading ? (
-                    <p>Checking session…</p>
-                  ) : user ? (
-                    <>
-                      <div className="eyebrow">
-                        <UserRound size={16} /> My account
-                      </div>
-                      <h2>Welcome, {live.inbox?.me.name ?? user.name}</h2>
-                      <Status online>Signed in</Status>
-                      <Stat
-                        label="Member since"
-                        value={user.createdAt.slice(0, 10)}
-                      />
-                      <Stat label="Mode" value={mode} />
-                      <button
-                        className="primary"
-                        onClick={async () => {
-                          try {
-                            await request("logout", {});
-                            try {
-                              sessionStorage.removeItem(
-                                "orbit-outbox:" + user.id,
-                              );
-                              if (
-                                localStorage.getItem("orbit-alert:" + user.id)
-                              ) {
-                                localStorage.removeItem(
-                                  "orbit-alert:" + user.id,
-                                );
-                                const reg =
-                                  await navigator.serviceWorker?.getRegistration();
-                                const subscription =
-                                  await reg?.pushManager?.getSubscription();
-                                if (subscription)
-                                  await subscription.unsubscribe();
-                              }
-                            } catch {
-                              console.warn(
-                                "Could not clear browser preferences",
-                              );
-                            }
-                            enter(null);
-                            setError("");
-                          } catch {
-                            setError("Could not sign out. Try again.");
-                          }
-                        }}
-                      >
-                        Sign out <LogOut size={16} />
-                      </button>
-                      {error && <p role="alert">{error}</p>}
-                    </>
-                  ) : (
-                    <Access
-                      enter={(s) => {
-                        enter(s);
-                        if (["Comms", "Calls", "Arena"].includes(selected))
-                          setOpen(false);
-                      }}
-                    />
                   )}
-                </Panel>
+                  <Status online={health.data === true}>
+                    {health.data
+                      ? "Gateway online"
+                      : health.isPending
+                        ? "Connecting"
+                        : "Offline"}
+                  </Status>
+                  <button
+                    aria-label="Display settings"
+                    aria-expanded={settings}
+                    onClick={() => show(!settings)}
+                  >
+                    <Settings2 />
+                  </button>
+                  <button
+                    aria-label="Toggle account"
+                    aria-expanded={open}
+                    onClick={() => setOpen(!open)}
+                  >
+                    <PanelRight />
+                  </button>
+                </div>
+                {settings && (
+                  <Panel className="preferences">
+                    <div className="flex items-center justify-between">
+                      <h3>Appearance</h3>
+                      <button
+                        aria-label="Close settings"
+                        onClick={() => show(false)}
+                      >
+                        <X />
+                      </button>
+                    </div>
+                    <label>
+                      Mode
+                      <select
+                        value={mode}
+                        onChange={(e) => change({ mode: e.target.value })}
+                      >
+                        {modes.map((m) => (
+                          <option key={m}>{m}</option>
+                        ))}
+                      </select>
+                    </label>
+                    <label>
+                      <input
+                        type="checkbox"
+                        checked={lite}
+                        onChange={(e) => change({ lite: e.target.checked })}
+                      />{" "}
+                      Lite mode
+                    </label>
+                  </Panel>
+                )}
+              </header>
+              <main
+                inert={!!calls.pass}
+                data-calls={selected === "Calls" && !!session}
+              >
+                <Rail items={sections} active={selected} select={navigate} />
+                {selected === "Copilot" && session ? (
+                  <Copilot />
+                ) : selected === "Arena" && session ? (
+                  <Arena />
+                ) : selected === "Calls" && session ? (
+                  <CallHub
+                    user={session.user.id}
+                    rooms={live.inbox?.rooms ?? []}
+                    calls={calls}
+                    comms={() => navigate("Comms")}
+                  />
+                ) : selected === "Comms" && session ? (
+                  <Comms live={live} token={session.token} />
+                ) : (
+                  <>
+                    <div className="center">
+                      <Panel className="hero brackets">
+                        <OrbitMap />
+                        <motion.div
+                          className="copy"
+                          key={active.name}
+                          initial={{ opacity: 0, y: 8 }}
+                          animate={{ opacity: 1, y: 0 }}
+                        >
+                          <div className="eyebrow">
+                            <Aperture size={16} />{" "}
+                            {active.name === "Copilot"
+                              ? "Sign in to use Copilot"
+                              : active.name === "Arena"
+                                ? "Sign in to play"
+                                : active.name === "Calls"
+                                  ? "Sign in to call"
+                                  : active.name === "Comms"
+                                    ? "Sign in to chat"
+                                    : active.phase
+                                      ? "Planned · Phase 0" + active.phase
+                                      : "Mission control"}
+                          </div>
+                          <h1>
+                            {active.phase ? (
+                              active.name
+                            ) : (
+                              <>
+                                Keep your
+                                <br />
+                                squad in
+                                <br />
+                                <em>orbit.</em>
+                              </>
+                            )}
+                          </h1>
+                          <p className={active.phase ? "preview" : ""}>
+                            {active.description}
+                          </p>
+                          {active.phase > 0 && (
+                            <button
+                              className="back"
+                              onClick={() => select("Home")}
+                            >
+                              ← Back to home
+                            </button>
+                          )}
+                        </motion.div>
+                        <div className="telemetry">
+                          <small>SYS / 0{active.phase}</small>
+                          <span />
+                          <small>ORBIT &nbsp; // &nbsp; 01</small>
+                        </div>
+                      </Panel>
+                      <div className="section-title">
+                        <h3>Explore Orbit</h3>
+                        <small>Roadmap</small>
+                      </div>
+                      <div className="cards">
+                        {sections
+                          .slice(1, 4)
+                          .map(({ name, icon: Icon, phase }) => (
+                            <button
+                              key={name}
+                              className="glass card"
+                              aria-pressed={selected === name}
+                              onClick={() => navigate(name)}
+                            >
+                              <Icon />
+                              <ArrowUpRight size={17} />
+                              <h3>{name}</h3>
+                              <small>
+                                {phase <= 3 ? "Available" : "Phase 0" + phase}
+                              </small>
+                            </button>
+                          ))}
+                      </div>
+                    </div>
+                  </>
+                )}
+                {(open ||
+                  (!session &&
+                    ["Comms", "Calls", "Arena", "Copilot"].includes(
+                      selected,
+                    ))) && (
+                  <Panel className="account">
+                    {loading ? (
+                      <p>Checking session…</p>
+                    ) : user ? (
+                      <>
+                        <div className="eyebrow">
+                          <UserRound size={16} /> My account
+                        </div>
+                        <h2>Welcome, {live.inbox?.me.name ?? user.name}</h2>
+                        <Status online>Signed in</Status>
+                        <Stat
+                          label="Member since"
+                          value={user.createdAt.slice(0, 10)}
+                        />
+                        <Stat label="Mode" value={mode} />
+                        <button
+                          className="primary"
+                          onClick={async () => {
+                            try {
+                              await request("logout", {});
+                              try {
+                                sessionStorage.removeItem(
+                                  "orbit-outbox:" + user.id,
+                                );
+                                if (
+                                  localStorage.getItem("orbit-alert:" + user.id)
+                                ) {
+                                  localStorage.removeItem(
+                                    "orbit-alert:" + user.id,
+                                  );
+                                  const reg =
+                                    await navigator.serviceWorker?.getRegistration();
+                                  const subscription =
+                                    await reg?.pushManager?.getSubscription();
+                                  if (subscription)
+                                    await subscription.unsubscribe();
+                                }
+                              } catch {
+                                console.warn(
+                                  "Could not clear browser preferences",
+                                );
+                              }
+                              enter(null);
+                              setError("");
+                            } catch {
+                              setError("Could not sign out. Try again.");
+                            }
+                          }}
+                        >
+                          Sign out <LogOut size={16} />
+                        </button>
+                        {error && <p role="alert">{error}</p>}
+                      </>
+                    ) : (
+                      <Access
+                        enter={(s) => {
+                          enter(s);
+                          if (
+                            ["Comms", "Calls", "Arena", "Copilot"].includes(
+                              selected,
+                            )
+                          )
+                            setOpen(false);
+                        }}
+                      />
+                    )}
+                  </Panel>
+                )}
+              </main>
+              {session && (
+                <CallOverlay calls={calls} rooms={live.inbox?.rooms ?? []} />
               )}
-            </main>
-            {session && (
-              <CallOverlay calls={calls} rooms={live.inbox?.rooms ?? []} />
-            )}
-          </CallContext.Provider>
-        </ArenaProvider>
+            </CallContext.Provider>
+          </ArenaProvider>
+        </Assistant>
       </div>
     </MotionConfig>
   );

@@ -1,3 +1,5 @@
+import { Sparkles } from "lucide-react";
+import { useAI } from "../ai";
 import { Invite } from "../arena";
 import { Dial } from "../calls";
 import { useEffect, useRef, useState } from "react";
@@ -93,8 +95,20 @@ export function Thread({
     last.current = active ? Date.now() : 0;
     void run({ op: "typing", room: room.id, active });
   }
+  const assistant = useAI();
+  function ask() {
+    assistant.open({
+      room: room.id,
+      draft: draft.replace(/^@ai\b\s*/i, ""),
+      insert: write,
+    });
+  }
   async function submit() {
     if (!draft.trim() || busy) return;
+    if (!edit && /^@ai\b/i.test(draft)) {
+      ask();
+      return;
+    }
     if (edit) {
       if (
         (await run({
@@ -376,6 +390,9 @@ export function Thread({
               </button>
             </>
           )}
+          <button type="button" aria-label="Open Copilot" onClick={ask}>
+            <Sparkles />
+          </button>
           <textarea
             aria-label="Message"
             rows={1}
