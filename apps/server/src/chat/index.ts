@@ -1,3 +1,4 @@
+import { vault } from "../vault";
 import { work } from "../work";
 import { world, move } from "../worlds";
 import { studio } from "../calls/studio";
@@ -18,6 +19,8 @@ import { change } from "./actions";
 import { push } from "./push";
 export async function handle(ctx: Context, a: Action) {
   switch (a.op) {
+    case "vault":
+      return vault(ctx, a);
     case "work":
       return work(ctx, a);
     case "world":

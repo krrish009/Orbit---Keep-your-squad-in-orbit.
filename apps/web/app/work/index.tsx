@@ -1,3 +1,4 @@
+import { PrivateRoom } from "./vault";
 import { Recap } from "./recap";
 import { Sheet, Answer } from "@orbit/shared-types";
 import { useAI, ai } from "../ai";
@@ -48,6 +49,7 @@ export function Workbench({
   return (
     <div className="bench">
       {error && <p role="alert">{error}</p>}
+      <PrivateRoom room={room} user={user} request={request} />
       {props && <Planner {...props} />}
       {props && <Board {...props} />}
       {props && (
