@@ -1,6 +1,6 @@
 # Orbit · Keep your squad in orbit
 
-Phase 4 adds opt-in Copilot tools for conversations, games and calls.
+Phase 4 adds opt-in Copilot tools for conversations, games and calls. Phase 5 adds Call Studio and stage rooms.
 
 ## Run locally
 
@@ -79,7 +79,7 @@ Before public deployment, configure TLS and proxy-aware rate limits, verify real
 ## Workspace
 
 - `apps/web` contains Next.js App Router, Tailwind, Motion, Zustand and TanStack Query.
-- `apps/server` contains Fastify, Drizzle, PostgreSQL and Redis. The API applies thirteen ordered SQL migrations on startup with an advisory lock and checksums. Append new migrations instead of editing applied files.
+- `apps/server` contains Fastify, Drizzle, PostgreSQL and Redis. The API applies fourteen ordered SQL migrations on startup with an advisory lock and checksums. Append new migrations instead of editing applied files.
 - `packages/shared-types` contains runtime Zod contracts. `packages/ui` contains shared interface components. `packages/game-engine` contains deterministic rules and player-specific views for all four games.
 - `e2e` exercises the real HTTP proxy, cookies and browser UI. Only run these tests against a local development database. They create test accounts.
 
@@ -104,3 +104,12 @@ Type `@AI` followed by a question in Comms or select the sparkle button to open 
 Set `ANTHROPIC_API_KEY` and `ANTHROPIC_MODEL` in the root .env to enable Claude. Set `DEEPGRAM_API_KEY` for voice notes and captions. Never expose keys to the browser. Restart the server after changes. The default `AI_DAILY_TOKENS` is 50000 per user. The server reserves capacity before generation, logs token usage and audio byte counts, and caches matching text responses per user for five minutes in Redis. Speech is separately rate limited. Provider billing applies.
 
 Use the CC button during calls. Each speaker must enable their own microphone transcription. Only audio from consenting unmuted microphones is sent in five-second clips. Saved transcripts can be searched by room members and shared with Claude. Notes are opt-in, include the latest 100 caption segments and are posted to Comms after the call. Stopping captions prevents new capture. Already saved transcripts remain. Check your retention requirements before using this with personal data. Tests use provider fixtures without spending API credits.
+
+## Call Studio
+
+The development server automatically prepares background and face effects. Run `pnpm vision` from the root to retry or prepare assets before a production build. The setup script copies the installed MediaPipe runtime and verifies two Google-hosted model downloads by SHA-256. These generated assets stay out of Git. Standard calling, Mono and voice effects work without the downloads.
+
+1. In Calls, select **Host stage** to invite listeners. They can raise a hand and vote. The host can grant publishing access or return speakers to the audience. Invited speakers unmute themselves.
+2. In **Studio**, hosts choose the shared palette and start or close polls. Each member can change their vote until the poll closes. Screen shares have a temporary pen, laser pointer and eraser. Annotations and throws reach currently connected participants only.
+3. Enable **Hear soundboard** to play and receive sound effects. Voice filters require an active microphone. Poor connection quality turns on Low data, which pauses camera video. Turn Low data off and enable your camera again to resume.
+4. Start your camera, then choose **Blur**, **Orbit**, **Glasses**, **Mono** or **Avatar**. The Web Worker processes 640 × 360 frames locally. Avatar follows head position, blinking, smiling and jaw movement. Use a current Chromium browser with WebGL, OffscreenCanvas and canvas stream capture. Your original video is visible before the effect is applied. Effects are cosmetic and can miss faces or background areas.

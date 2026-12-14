@@ -59,6 +59,22 @@ test(
           )
           .toBeGreaterThan(0);
       }
+      await click(a, "Call studio");
+      await a.getByLabel("Shared mode").selectOption("Chill");
+      await expect(b.locator(".call-stage")).toHaveAttribute(
+        "data-mode",
+        "Chill",
+        { timeout: 16000 },
+      );
+      await a.getByLabel("Poll question").fill("One more game?");
+      await click(a, "Start poll");
+      await click(b, "Call studio");
+      await b.locator(".vote").first().click({ timeout: 16000 });
+      await expect(a.locator(".vote").first()).toHaveText("Yes 1", {
+        timeout: 16000,
+      });
+      await click(a, "Close poll");
+      for (const page of [a, b]) await click(page, "Close studio");
       await click(a, "In-call games");
       await expect(a.locator(".arena.compact")).toBeVisible();
       await a.getByText("Invite to play", { exact: true }).click();
@@ -88,6 +104,9 @@ test(
       await expect(
         b.locator(".participant[data-screen=true] video"),
       ).toHaveCount(1, { timeout: 18000 });
+      await click(a, "Draw on share");
+      await a.locator(".ink").click();
+      await expect(b.locator(".ink line").first()).toBeAttached();
       await click(a, "Stop sharing");
       await click(a, "Low data");
       await expect(a.locator(".low-label")).toBeVisible();
@@ -103,6 +122,18 @@ test(
       await expect(a.locator(".participant video")).toHaveCount(0);
       await click(b, "End call");
       await expect(a.locator(".call-stage")).toHaveCount(0);
+      await click(a, "Host stage Dev");
+      await click(b, "Answer");
+      await expect(b.getByLabel("Unmute", { exact: true })).toBeDisabled({
+        timeout: 20000,
+      });
+      await click(a, "Call studio");
+      await a.getByRole("button", { name: /Allow to speak/ }).click();
+      await expect(b.getByLabel("Unmute", { exact: true })).toBeEnabled({
+        timeout: 15000,
+      });
+      await click(a, "Close studio");
+      await click(a, "End call");
     } catch (error) {
       for (const page of [a, b])
         console.log(

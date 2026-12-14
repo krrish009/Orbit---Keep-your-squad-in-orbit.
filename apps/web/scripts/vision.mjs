@@ -23,7 +23,11 @@ for (const [file, path, digest] of [
   if (valid(await readFile(dir + file).catch(() => Buffer.alloc(0)))) continue;
   const response = await fetch(
     "https://storage.googleapis.com/mediapipe-models/" + path,
-    { signal: AbortSignal.timeout(60000) },
+    {
+      signal: AbortSignal.timeout(
+        process.argv[1].endsWith("prepare-dev.mjs") ? 9000 : 60000,
+      ),
+    },
   );
   const bytes = Buffer.from(await response.arrayBuffer());
   if (!response.ok || !valid(bytes)) throw Error("Cannot verify " + file);

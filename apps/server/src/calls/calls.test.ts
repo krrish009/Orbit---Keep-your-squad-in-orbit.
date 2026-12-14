@@ -40,3 +40,13 @@ test("validate all reaction choices and reject invented call modes", () => {
     }).success,
   ).toBe(false);
 });
+test("audience tickets allow listening and reactions without media publishing", async () => {
+  const { token } = await ticket(randomUUID(), randomUUID(), "Listener", false);
+  const { key, secret } = credentials();
+  const { video } = await new TokenVerifier(key, secret).verify(token);
+  expect(video).toMatchObject({
+    canPublish: false,
+    canSubscribe: true,
+    canPublishData: true,
+  });
+});

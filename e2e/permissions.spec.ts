@@ -76,6 +76,30 @@ test("isolate conversations and attachments, deduplicate retries and reject unau
       await a.act("call:invite", { room: group, mode: "video" })
     ).value.id;
     expect((await b.act("call:join", { call: groupCall })).ok).toBe(true);
+    const control = (
+      actor: typeof a,
+      action: string,
+      extra: Record<string, unknown> = {},
+    ) => actor.act("call:studio", { call: groupCall, action, ...extra });
+    expect((await control(outsider, "read")).ok).toBe(false);
+    expect((await control(b, "mood", { mood: "Party" })).ok).toBe(false);
+    expect((await control(a, "mood", { mood: "Party" })).value.mood).toBe(
+      "Party",
+    );
+    const launch = await control(a, "poll", {
+      question: "Another round?",
+      options: ["Yes", "No"],
+    });
+    expect(launch.ok, launch.error).toBe(true);
+    const poll = launch.value.poll.id;
+    expect((await control(b, "vote", { poll, choice: 2 })).ok).toBe(false);
+    await control(b, "vote", { poll, choice: 1 });
+    expect(
+      (await control(b, "vote", { poll, choice: 0 })).value.poll.votes,
+    ).toEqual([1, 0]);
+    expect((await control(b, "close", { poll })).ok).toBe(false);
+    await control(a, "close", { poll });
+    expect((await control(b, "vote", { poll, choice: 1 })).ok).toBe(false);
     expect((await b.act("call:heartbeat", { call: groupCall })).ok).toBe(true);
     expect(
       (await a.act("manage", { room: group, action: "remove", peer: b.id })).ok,
