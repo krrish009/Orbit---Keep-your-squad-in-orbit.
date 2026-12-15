@@ -1,0 +1,14 @@
+FROM node:24-bookworm-slim
+WORKDIR /orbit
+COPY package.json pnpm-workspace.yaml pnpm-lock.yaml tsconfig.base.json ./
+COPY packages/shared-types/ packages/shared-types/
+COPY packages/game-engine/ packages/game-engine/
+COPY apps/server/package.json apps/server/
+RUN npx --yes pnpm@11.25.0 --filter @orbit/server... install --prod --frozen-lockfile
+COPY apps/server/src/ apps/server/src/
+COPY apps/server/migrations/ apps/server/migrations/
+COPY apps/server/tsconfig.json apps/server/
+ENV NODE_ENV=production
+WORKDIR /orbit/apps/server
+USER node
+CMD ["node", "--import", "tsx", "src/main.ts"]

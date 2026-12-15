@@ -19,6 +19,7 @@ export const Profile = z.object({
 });
 export const Session = z.object({ token: z.string(), user: Profile });
 export const Options = z.object({
+  authPending: z.boolean().optional(),
   development: z.boolean(),
   google: z.string(),
   siteKey: z.string(),

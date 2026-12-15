@@ -17,7 +17,20 @@ export function settings(env: NodeJS.ProcessEnv) {
   const key = required("JWT_SECRET", randomBytes(48).toString("hex"));
   if (key.length < 32 || (!development && !origin.startsWith("https://")))
     throw Error("Check JWT secret and HTTPS origin");
+  const pending =
+    !development &&
+    env.ALLOW_PENDING_AUTH === "true" &&
+    [
+      "TURNSTILE_SITE_KEY",
+      "TURNSTILE_SECRET",
+      "TWILIO_ACCOUNT_SID",
+      "TWILIO_AUTH_TOKEN",
+      "TWILIO_VERIFY_SID",
+    ].some((key) => !env[key]?.trim());
+  const provider = (key: string) =>
+    development || pending ? "" : required(key);
   return {
+    authPending: pending,
     development,
     origin,
     key: new TextEncoder().encode(key),
@@ -26,12 +39,12 @@ export function settings(env: NodeJS.ProcessEnv) {
       "postgres://orbit:orbit_local@127.0.0.1:5432/orbit",
     ),
     redis: required("REDIS_URL", "redis://127.0.0.1:6379"),
-    google: env.GOOGLE_CLIENT_ID || "",
-    siteKey: development ? "" : required("TURNSTILE_SITE_KEY"),
-    captcha: development ? "" : required("TURNSTILE_SECRET"),
-    account: development ? "" : required("TWILIO_ACCOUNT_SID"),
-    auth: development ? "" : required("TWILIO_AUTH_TOKEN"),
-    service: development ? "" : required("TWILIO_VERIFY_SID"),
+    google: pending ? "" : env.GOOGLE_CLIENT_ID || "",
+    siteKey: provider("TURNSTILE_SITE_KEY"),
+    captcha: provider("TURNSTILE_SECRET"),
+    account: provider("TWILIO_ACCOUNT_SID"),
+    auth: provider("TWILIO_AUTH_TOKEN"),
+    service: provider("TWILIO_VERIFY_SID"),
   };
 }
 export type Config = ReturnType<typeof settings>;

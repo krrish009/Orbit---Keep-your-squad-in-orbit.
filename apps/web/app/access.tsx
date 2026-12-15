@@ -140,6 +140,19 @@ export function Access({ enter }: { enter: (user: Login) => void }) {
       captcha.current = "";
     };
   }, [options, sent]);
+  if (options?.authPending)
+    return (
+      <>
+        <div className="eyebrow">
+          <ShieldCheck size={16} /> Account access
+        </div>
+        <h2>Sign-in is being set up</h2>
+        <p>Orbit is online. Phone verification is not available yet.</p>
+        <button className="primary" onClick={() => void refetch()}>
+          Check again
+        </button>
+      </>
+    );
   return (
     <>
       <div className="eyebrow">

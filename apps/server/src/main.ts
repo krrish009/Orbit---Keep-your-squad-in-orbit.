@@ -70,11 +70,14 @@ app.get("/api/health", async () => {
   return { ready: true };
 });
 app.get(path + "/options", async () => ({
+  authPending: config.authPending,
   development: config.development,
   siteKey: config.siteKey,
   google: config.google,
 }));
 app.post(path + "/challenge", rate, async (req, res) => {
+  if (config.authPending)
+    return res.code(503).send({ error: "Sign-in setup pending" });
   const input = Challenge.safeParse(req.body);
   if (!input.success || !(await auth.captcha(input.data.captcha)))
     return invalid(res);
@@ -86,6 +89,8 @@ app.post(path + "/challenge", rate, async (req, res) => {
   );
 });
 app.post(path + "/verify", rate, async (req, res) => {
+  if (config.authPending)
+    return res.code(503).send({ error: "Sign-in setup pending" });
   const input = Verify.safeParse(req.body);
   if (!input.success) return invalid(res);
   const { phone, code } = input.data;
@@ -93,6 +98,8 @@ app.post(path + "/verify", rate, async (req, res) => {
   return send(res, await store.login("phone", phone));
 });
 app.post(path + "/google", rate, async (req, res) => {
+  if (config.authPending)
+    return res.code(503).send({ error: "Sign-in setup pending" });
   const input = Google.safeParse(req.body);
   if (!input.success || !(await auth.captcha(input.data.captcha)))
     return invalid(res);

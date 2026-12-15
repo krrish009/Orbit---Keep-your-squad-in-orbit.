@@ -36,3 +36,30 @@ test("apply every migration and enforce retry keys", async () => {
     await db.close();
   }
 }, 30000);
+
+test("pending production setup keeps test codes off and providers disabled together", () => {
+  const env = {
+    NODE_ENV: "production",
+    APP_ORIGIN: "https://orbit.example.org",
+    JWT_SECRET: "x".repeat(48),
+    DATABASE_URL: "postgres://db",
+    REDIS_URL: "redis://cache",
+    TURNSTILE_SITE_KEY: "public",
+    TURNSTILE_SECRET: "private",
+    TWILIO_ACCOUNT_SID: "account",
+    TWILIO_VERIFY_SID: "verify",
+  };
+  expect(() => settings(env)).toThrow("TWILIO_AUTH_TOKEN");
+  const pending = { ...env, ALLOW_PENDING_AUTH: "true" };
+  expect(settings(pending)).toMatchObject({
+    development: false,
+    authPending: true,
+    siteKey: "",
+    account: "",
+  });
+  expect(settings({ ...pending, TWILIO_AUTH_TOKEN: "token" })).toMatchObject({
+    development: false,
+    authPending: false,
+    siteKey: "public",
+  });
+});
