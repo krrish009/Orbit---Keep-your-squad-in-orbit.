@@ -26,6 +26,7 @@
       ]
     },
     "build": {
+      "env": ["NEXT_PUBLIC_ORBIT_BACKEND", "VERCEL"],
       "dependsOn": ["^typecheck"],
       "outputs": [".next/**", "!.next/cache/**"]
     },

@@ -154,4 +154,7 @@ app.addHook("onClose", async () => {
 });
 for (const sig of ["SIGINT", "SIGTERM"] as const)
   process.once(sig, () => void app.close());
-await app.listen({ host: "127.0.0.1", port: 4000 });
+await app.listen({
+  host: config.development ? "127.0.0.1" : "0.0.0.0",
+  port: Number(process.env.PORT || 4000),
+});

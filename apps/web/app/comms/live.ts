@@ -85,12 +85,15 @@ export function useLive(login: Login | null, visible: boolean) {
   }, [id, key]);
   useEffect(() => {
     if (!token || !id) return;
-    const live = io({
-      path: "/api/live",
-      addTrailingSlash: false,
-      transports: ["websocket"],
-      auth: { token },
-    });
+    const live = io(
+      process.env.NEXT_PUBLIC_ORBIT_BACKEND || window.location.origin,
+      {
+        path: "/api/live",
+        addTrailingSlash: false,
+        transports: ["websocket"],
+        auth: { token },
+      },
+    );
     socket.current = live;
     let timer: ReturnType<typeof setTimeout> | undefined;
     function update() {

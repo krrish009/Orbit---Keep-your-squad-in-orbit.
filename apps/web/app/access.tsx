@@ -217,7 +217,9 @@ export function Access({ enter }: { enter: (user: Login) => void }) {
       {error && <p role="alert">{error}</p>}
       {isError ? (
         <button onClick={() => void refetch()}>
-          Gateway unavailable · Retry
+          {process.env.ORBIT_PENDING === "1"
+            ? "Sign-in pending backend setup"
+            : "Gateway unavailable · Retry"}
         </button>
       ) : (
         options?.development && <aside>Development mode · No SMS sent</aside>

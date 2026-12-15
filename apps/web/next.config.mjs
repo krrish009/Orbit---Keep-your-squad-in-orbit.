@@ -1,5 +1,15 @@
+const backend = process.env.NEXT_PUBLIC_ORBIT_BACKEND;
+if (backend) {
+  const url = new URL(backend);
+  if (url.protocol !== "https:" || backend !== url.origin)
+    throw Error(
+      "NEXT_PUBLIC_ORBIT_BACKEND must be an HTTPS origin without a trailing slash",
+    );
+}
+
 export default {
   devIndicators: false,
+  env: { ORBIT_PENDING: process.env.VERCEL && !backend ? "1" : "0" },
   transpilePackages: ["@orbit/ui", "@orbit/shared-types", "@orbit/game-engine"],
   async redirects() {
     if (
@@ -18,10 +28,11 @@ export default {
     ];
   },
   async rewrites() {
+    if (process.env.VERCEL && !backend) return [];
     return [
       {
         source: "/api/:path*",
-        destination: "http://127.0.0.1:4000/api/:path*",
+        destination: `${backend || "http://127.0.0.1:4000"}/api/:path*`,
       },
     ];
   },
